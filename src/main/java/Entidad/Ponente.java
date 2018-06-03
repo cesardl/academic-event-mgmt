@@ -9,14 +9,17 @@
 
 package Entidad;
 
+import java.util.Date;
+
 /**
- *
  * @author kristina
  */
 public class Ponente {
-    
-    /** Creates a new instance of Ponente */
-    private String Codigo_Ponente;    
+
+    /**
+     * Creates a new instance of Ponente
+     */
+    private String Codigo_Ponente;
     private String Nombres;
     private String Apellido_Pat;
     private String Apellido_Mat;
@@ -27,13 +30,14 @@ public class Ponente {
     private String Direccion;
     private String Telefono;
     private String Password;
-    private String FechaNacimiento;
+    private Date FechaNacimiento;
     private char sexo;
     private String Institucion;
     private String DNI;
     private String Cargo;
+
     public Ponente() {
-        setCodigo_Ponente("");        
+        setCodigo_Ponente("");
         setNombres("");
         setApellido_Pat("");
         setApellido_Mat("");
@@ -44,30 +48,30 @@ public class Ponente {
         setDireccion("");
         setTelefono("");
         setPassword("");
-        setFechaNacimiento("");
+        setFechaNacimiento(new Date());
         setSexo(' ');
         setInstitucion("");
         setDNI("");
-        setCargo(""); 
+        setCargo("");
     }
-    
-    public Ponente(String CodigoPonente,    
-    String nombres,
-    String ApellidoPat,
-    String ApellidoMat,
-    String correoElectronico,
-    String provincia,
-    String ciudad,
-    String pais,
-    String direccion,
-    String telefono,
-    String password,
-    String fechaNacimiento,
-    char Sexo,
-    String institucion,
-    String dni,
-    String cargo) {
-        setCodigo_Ponente(CodigoPonente);        
+
+    public Ponente(String CodigoPonente,
+                   String nombres,
+                   String ApellidoPat,
+                   String ApellidoMat,
+                   String correoElectronico,
+                   String provincia,
+                   String ciudad,
+                   String pais,
+                   String direccion,
+                   String telefono,
+                   String password,
+                   Date fechaNacimiento,
+                   char Sexo,
+                   String institucion,
+                   String dni,
+                   String cargo) {
+        setCodigo_Ponente(CodigoPonente);
         setNombres(nombres);
         setApellido_Pat(ApellidoPat);
         setApellido_Mat(ApellidoMat);
@@ -82,7 +86,7 @@ public class Ponente {
         setSexo(Sexo);
         setInstitucion(institucion);
         setDNI(dni);
-        setCargo(cargo); 
+        setCargo(cargo);
     }
 
     public String getCodigo_Ponente() {
@@ -173,11 +177,11 @@ public class Ponente {
         this.Password = Password;
     }
 
-    public String getFechaNacimiento() {
+    public Date getFechaNacimiento() {
         return FechaNacimiento;
     }
 
-    public void setFechaNacimiento(String FechaNacimiento) {
+    public void setFechaNacimiento(Date FechaNacimiento) {
         this.FechaNacimiento = FechaNacimiento;
     }
 
@@ -212,5 +216,5 @@ public class Ponente {
     public void setCargo(String Cargo) {
         this.Cargo = Cargo;
     }
-    
+
 }

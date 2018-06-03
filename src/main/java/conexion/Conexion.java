@@ -12,6 +12,7 @@ package conexion;
 import Entidad.Ponente;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import utils.EventosFISIUtils;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -95,7 +96,7 @@ public class Conexion {
                 p.setDireccion(rs.getString("Direccion"));
                 p.setTelefono(rs.getString("Telefono"));
                 p.setPassword(rs.getString("Password"));
-                p.setFechaNacimiento(rs.getString("FechaNacimiento"));
+                p.setFechaNacimiento(rs.getDate("FechaNacimiento"));
                 p.setSexo(rs.getString("Sexo").charAt(0));
                 p.setDNI(rs.getString("DNI"));
                 p.setInstitucion(rs.getString("Institucion"));
@@ -116,7 +117,7 @@ public class Conexion {
                 p.getApellido_Pat() + "','" + p.getApellido_Mat() + "','" +
                 p.getCorreoElectronico() + "','" + p.getProvincia() + "','" +
                 p.getCiudad() + "','" + p.getPais() + "','" + p.getDireccion() + "','" +
-                p.getTelefono() + "','" + p.getPassword() + "','" + p.getFechaNacimiento() + "','" +
+                p.getTelefono() + "','" + p.getPassword() + "','" + EventosFISIUtils.formatShortDate(p.getFechaNacimiento()) + "','" +
                 p.getSexo() + "','" + p.getInstitucion() + "','" + p.getDNI() + "','" +
                 p.getCargo() + "')";
         LOG.debug(SQL_LOG_TEMPLATE, consulta);

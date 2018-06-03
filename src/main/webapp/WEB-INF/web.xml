@@ -17,6 +17,10 @@
     <servlet>
         <servlet-name>UploadFichero</servlet-name>
         <servlet-class>Controladora.UploadFichero</servlet-class>
+        <init-param>
+            <param-name>saveDir</param-name>
+            <param-value>target/</param-value>
+        </init-param>
     </servlet>
 
     <servlet-mapping>

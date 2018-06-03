@@ -23,8 +23,8 @@ CREATE TABLE IF NOT EXISTS `eventos_fisi`.`tipo_asistente` (
   `descripcion` VARCHAR(45) NULL DEFAULT NULL,
   PRIMARY KEY (`Cod_Tipo_Asis`),
   UNIQUE INDEX `Cod_Tipo_Asis_UNIQUE` (`Cod_Tipo_Asis` ASC))
-ENGINE = InnoDB
-DEFAULT CHARACTER SET = utf8;
+  ENGINE = InnoDB
+  DEFAULT CHARACTER SET = utf8;
 
 
 -- -----------------------------------------------------
@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS `eventos_fisi`.`ambiente` (
   `ubicacion` VARCHAR(45) NULL,
   PRIMARY KEY (`cod_ambiente`),
   UNIQUE INDEX `cod_ambiente_UNIQUE` (`cod_ambiente` ASC))
-ENGINE = InnoDB;
+  ENGINE = InnoDB;
 
 
 -- -----------------------------------------------------
@@ -43,6 +43,7 @@ ENGINE = InnoDB;
 -- -----------------------------------------------------
 CREATE TABLE IF NOT EXISTS `eventos_fisi`.`ponente` (
   `cod_ponente` VARCHAR(8) NOT NULL,
+  `DNI` VARCHAR(8) NOT NULL,
   `nombres` VARCHAR(45) NOT NULL,
   `apellido_pat` VARCHAR(45) NULL,
   `apellido_mat` VARCHAR(45) NULL,
@@ -53,15 +54,16 @@ CREATE TABLE IF NOT EXISTS `eventos_fisi`.`ponente` (
   `Direccion` VARCHAR(45) NULL,
   `Telefono` VARCHAR(45) NULL,
   `Password` VARCHAR(8) NOT NULL,
-  `FechaNacimiento` VARCHAR(45) NULL,
+  `FechaNacimiento` DATE NOT NULL,
   `Sexo` VARCHAR(45) NOT NULL,
   `Institucion` VARCHAR(45) NULL,
-  `DNI` VARCHAR(45) NULL,
   `Cargo` VARCHAR(45) NULL,
+  `filename` VARCHAR(250) NULL,
   PRIMARY KEY (`cod_ponente`),
-  UNIQUE INDEX `cod_ponente_UNIQUE` (`cod_ponente` ASC))
-ENGINE = InnoDB
-COMMENT = '										';
+  UNIQUE INDEX `cod_ponente_UNIQUE` (`cod_ponente` ASC),
+  UNIQUE INDEX `DNI_UNIQUE` (`DNI` ASC))
+  ENGINE = InnoDB
+  COMMENT = '										';
 
 
 -- -----------------------------------------------------
@@ -78,16 +80,16 @@ CREATE TABLE IF NOT EXISTS `eventos_fisi`.`conferencia_programada` (
   INDEX `fk_conferencia_programada_ponente1_idx` (`codigo_ponente` ASC),
   INDEX `fk_conferencia_programada_ambiente1_idx` (`codigo_ambiente` ASC),
   CONSTRAINT `fk_conferencia_programada_ponente1`
-    FOREIGN KEY (`codigo_ponente`)
-    REFERENCES `eventos_fisi`.`ponente` (`cod_ponente`)
+  FOREIGN KEY (`codigo_ponente`)
+  REFERENCES `eventos_fisi`.`ponente` (`cod_ponente`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION,
   CONSTRAINT `fk_conferencia_programada_ambiente1`
-    FOREIGN KEY (`codigo_ambiente`)
-    REFERENCES `eventos_fisi`.`ambiente` (`cod_ambiente`)
+  FOREIGN KEY (`codigo_ambiente`)
+  REFERENCES `eventos_fisi`.`ambiente` (`cod_ambiente`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
-ENGINE = InnoDB;
+  ENGINE = InnoDB;
 
 
 -- -----------------------------------------------------
@@ -99,7 +101,7 @@ CREATE TABLE IF NOT EXISTS `eventos_fisi`.`asistente` (
   `nombres` VARCHAR(45) NULL,
   `apellido_pat` VARCHAR(45) NULL,
   `apellido_mat` VARCHAR(45) NULL,
-  `password` VARCHAR(45) NULL,
+  `password` VARCHAR(20) NULL,
   `correoelectronico` VARCHAR(45) NULL,
   `provincia` VARCHAR(45) NULL,
   `ciudad` VARCHAR(45) NULL,
@@ -115,11 +117,11 @@ CREATE TABLE IF NOT EXISTS `eventos_fisi`.`asistente` (
   PRIMARY KEY (`id_asistente`),
   INDEX `fk_asistente_tipo_asistente_idx` (`codtipoasistente` ASC),
   CONSTRAINT `fk_asistente_tipo_asistente`
-    FOREIGN KEY (`codtipoasistente`)
-    REFERENCES `eventos_fisi`.`tipo_asistente` (`Cod_Tipo_Asis`)
+  FOREIGN KEY (`codtipoasistente`)
+  REFERENCES `eventos_fisi`.`tipo_asistente` (`Cod_Tipo_Asis`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
-ENGINE = InnoDB;
+  ENGINE = InnoDB;
 
 
 -- -----------------------------------------------------
@@ -131,7 +133,7 @@ CREATE TABLE IF NOT EXISTS `eventos_fisi`.`cuenta_pago` (
   `codigotipo` VARCHAR(45) NULL,
   `estado` VARCHAR(45) NULL,
   PRIMARY KEY (`id_cuenta_pago`))
-ENGINE = InnoDB;
+  ENGINE = InnoDB;
 
 
 SET SQL_MODE=@OLD_SQL_MODE;
@@ -155,7 +157,7 @@ COMMIT;
 -- -----------------------------------------------------
 START TRANSACTION;
 USE `eventos_fisi`;
-INSERT INTO `eventos_fisi`.`ponente` (`cod_ponente`, `nombres`, `apellido_pat`, `apellido_mat`, `CorreoElectronico`, `Provincia`, `Ciudad`, `Pais`, `Direccion`, `Telefono`, `Password`, `FechaNacimiento`, `Sexo`, `Institucion`, `DNI`, `Cargo`) VALUES ('asCaaaar', 'Ponente', 'Prueba', 'Ficticio', 'ponente@example.com', 'Lima', 'Lima', 'Peru', 'Av Ejemplo 123', '000000000', 'sample01', '1980-01-01', 'M', 'UNMSM', '00000001', NULL);
+INSERT INTO `eventos_fisi`.`ponente` (`cod_ponente`, `DNI`, `nombres`, `apellido_pat`, `apellido_mat`, `CorreoElectronico`, `Provincia`, `Ciudad`, `Pais`, `Direccion`, `Telefono`, `Password`, `FechaNacimiento`, `Sexo`, `Institucion`, `Cargo`, `filename`) VALUES ('asCaaaar', '00000001', 'Ponente', 'Prueba', 'Ficticio', 'ponente@example.com', 'Lima', 'Lima', 'Peru', 'Av Ejemplo 123', '000000000', 'sample01', '1980-01-01', 'M', 'UNMSM', NULL, NULL);
 
 COMMIT;
 

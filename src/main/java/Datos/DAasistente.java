@@ -63,7 +63,7 @@ public class DAasistente extends DAGeneral {
         Asistente asis;
         try {
             conectar();
-            String selectStatement = "select nombres,apellido_pat " + "from asistente where cod_asistente = ? and password=?";
+            String selectStatement = "select nombres,apellido_pat from asistente where cod_asistente = ? and password=?";
             LOG.debug(SQL_LOG_TEMPLATE, selectStatement);
             PreparedStatement prepStmt = con.prepareStatement(selectStatement);
             prepStmt.setString(1, codAsistente);

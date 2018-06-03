@@ -1,3 +1,3 @@
 # Eventos FISI
 
-Un proyecto que encontré en mis archivos de la universidad y decidí ponerlo en marcha.
+Un proyecto que encontr&eacute; en mis archivos de la universidad y decid&iacute; hacerlo andar.

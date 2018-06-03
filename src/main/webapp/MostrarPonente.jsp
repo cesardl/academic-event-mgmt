@@ -23,7 +23,7 @@ on Libraries node in Projects view can be used to add the JSTL 1.1 library.
     <body>
     <% 
     if(ponente != null){%>
-    Bienvenido Sr. Ponente: <%=ponente.getNombres()%> <%=ponente.getApellido_Pat()%>
+    Bienvenido Sr. Ponente: <b><%=ponente.getNombres()%> <%=ponente.getApellido_Pat()%></b>
 	<br>
 	<br>
 	Ingrese el resumen de su ponencia:

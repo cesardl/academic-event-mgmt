@@ -49,7 +49,7 @@ public class ControlInsercionPonente extends HttpServlet {
         p.setCargo(request.getParameter("txtCargo"));
         p.setSexo(request.getParameter("optSexo").charAt(0));
         p.setCorreoElectronico(request.getParameter("txtCorreo"));
-        p.setFechaNacimiento(request.getParameter("optAnio") + "-" + request.getParameter("optMes") + "-" + request.getParameter("optDia"));
+        p.setFechaNacimiento(EventosFISIUtils.build(request.getParameter("optAnio"), request.getParameter("optMes"), request.getParameter("optDia")));
         p.setInstitucion(request.getParameter("optInstitucion"));
         p.setCiudad(request.getParameter("optCiudad"));
         p.setProvincia(request.getParameter("optProvincia"));
@@ -71,20 +71,20 @@ public class ControlInsercionPonente extends HttpServlet {
             String a = p.getNombres();
             do {
                 h = generador.nextInt(a.length());
-                LOG.debug("h " + h + " a " + a.length());
+                LOG.trace("h " + h + " a " + a.length());
             }
             while (a.charAt(h) == ' ');
             cod[i] = a.charAt(h);
-            LOG.debug("Cod " + cod[i]);
+            LOG.trace("Cod " + cod[i]);
             int k = 0;
             String b = p.getApellido_Pat();
             do {
                 k = generador.nextInt(b.length());
-                LOG.debug("k " + k + " b " + b.length());
+                LOG.trace("k " + k + " b " + b.length());
             }
             while (b.charAt(k) == ' ');
             pass[i] = b.charAt(k);
-            LOG.debug("pass " + pass[i]);
+            LOG.trace("pass " + pass[i]);
         }
         String codigo = new String(cod);
         String password = new String(pass);

@@ -3,6 +3,10 @@ package utils;
 import org.apache.commons.lang.builder.ToStringBuilder;
 import org.apache.commons.lang.builder.ToStringStyle;
 
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+
 /**
  * Created on 02/06/2018.
  *
@@ -19,5 +23,17 @@ public class EventosFISIUtils {
 
     public static String toString(Object object) {
         return ToStringBuilder.reflectionToString(object, ToStringStyle.MULTI_LINE_STYLE);
+    }
+
+    public static Date build(String year, String month, String dayOfMonth) {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(Calendar.YEAR, Integer.parseInt(year));
+        calendar.set(Calendar.MONTH, Integer.parseInt(month));
+        calendar.set(Calendar.DAY_OF_MONTH, Integer.parseInt(dayOfMonth));
+        return calendar.getTime();
+    }
+
+    public static String formatShortDate(Date date) {
+        return new SimpleDateFormat("yyyy-MM-dd").format(date);
     }
 }
