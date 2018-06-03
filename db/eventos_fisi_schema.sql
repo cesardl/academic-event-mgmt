@@ -97,25 +97,27 @@ CREATE TABLE IF NOT EXISTS `eventos_fisi`.`conferencia_programada` (
 -- -----------------------------------------------------
 CREATE TABLE IF NOT EXISTS `eventos_fisi`.`asistente` (
   `id_asistente` INT NOT NULL AUTO_INCREMENT,
-  `cod_asistente` VARCHAR(45) NULL,
+  `cod_asistente` VARCHAR(45) NOT NULL,
   `nombres` VARCHAR(45) NULL,
   `apellido_pat` VARCHAR(45) NULL,
   `apellido_mat` VARCHAR(45) NULL,
-  `password` VARCHAR(20) NULL,
+  `password` VARCHAR(20) NOT NULL,
   `correoelectronico` VARCHAR(45) NULL,
   `provincia` VARCHAR(45) NULL,
   `ciudad` VARCHAR(45) NULL,
   `pais` VARCHAR(45) NULL,
   `direccion` VARCHAR(45) NULL,
   `telefono` VARCHAR(45) NULL,
-  `fechanacimiento` VARCHAR(45) NULL,
+  `fechanacimiento` VARCHAR(45) NOT NULL,
   `sexo` VARCHAR(45) NULL,
   `institucion` VARCHAR(45) NULL,
-  `dni` VARCHAR(45) NULL,
+  `dni` VARCHAR(45) NOT NULL,
   `cargo` VARCHAR(45) NULL,
   `codtipoasistente` INT NOT NULL,
   PRIMARY KEY (`id_asistente`),
   INDEX `fk_asistente_tipo_asistente_idx` (`codtipoasistente` ASC),
+  UNIQUE INDEX `cod_asistente_UNIQUE` (`cod_asistente` ASC),
+  UNIQUE INDEX `dni_UNIQUE` (`dni` ASC),
   CONSTRAINT `fk_asistente_tipo_asistente`
   FOREIGN KEY (`codtipoasistente`)
   REFERENCES `eventos_fisi`.`tipo_asistente` (`Cod_Tipo_Asis`)
@@ -167,7 +169,7 @@ COMMIT;
 -- -----------------------------------------------------
 START TRANSACTION;
 USE `eventos_fisi`;
-INSERT INTO `eventos_fisi`.`asistente` (`id_asistente`, `cod_asistente`, `nombres`, `apellido_pat`, `apellido_mat`, `password`, `correoelectronico`, `provincia`, `ciudad`, `pais`, `direccion`, `telefono`, `fechanacimiento`, `sexo`, `institucion`, `dni`, `cargo`, `codtipoasistente`) VALUES (1, '1', 'Asistente', 'Ejemplo', NULL, '123456789', 'correogmail.com', NULL, NULL, NULL, 'lejos', NULL, '1980-01-02', 'M', 'UNMSM', '00000002', 'Programador', 1);
+INSERT INTO `eventos_fisi`.`asistente` (`id_asistente`, `cod_asistente`, `nombres`, `apellido_pat`, `apellido_mat`, `password`, `correoelectronico`, `provincia`, `ciudad`, `pais`, `direccion`, `telefono`, `fechanacimiento`, `sexo`, `institucion`, `dni`, `cargo`, `codtipoasistente`) VALUES (1, '1', 'Asistente', 'Ejemplo', 'Ficticio', '123456789', 'correo@gmail.com', NULL, NULL, NULL, 'Av Ejemplo 456', NULL, '1980-01-02', 'M', 'UNMSM', '00000002', 'Programador', 1);
 
 COMMIT;
 

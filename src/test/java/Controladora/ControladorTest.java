@@ -5,6 +5,7 @@ import org.junit.Test;
 import java.sql.ResultSet;
 
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
 /**
  * Created on 02/06/2018.
@@ -17,6 +18,8 @@ public class ControladorTest {
 
     @Test
     public void verificarAsistente() {
+        boolean result = controlador.verificarAsistente("1", "123456789");
+        assertTrue(result);
     }
 
     @Test

@@ -19,6 +19,7 @@ on Libraries node in Projects view can be used to add the JSTL 1.1 library.
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <link rel='stylesheet' href='css/styles.css'>
     <title>Usuario</title>
 </head>
 <body>
@@ -55,7 +56,7 @@ on Libraries node in Projects view can be used to add the JSTL 1.1 library.
   <%
           }
       } catch (SQLException e) {
-          out.print("<h2>" + e.getMessage() + "</h2>");
+          out.print("<h2 class='error'>" + e.getMessage() + "</h2>");
       }
   %>
   </textarea>
@@ -63,7 +64,7 @@ on Libraries node in Projects view can be used to add the JSTL 1.1 library.
 <%
 } else {
 %>
-<h1>ERROR DE ACCESO</h1>
+<h1 class="error">ERROR DE ACCESO</h1>
 <%
     }
 %>

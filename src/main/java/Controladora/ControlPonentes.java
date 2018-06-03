@@ -15,11 +15,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import utils.EventosFISIUtils;
 
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
+import javax.servlet.RequestDispatcher;
+import javax.servlet.ServletException;
+import javax.servlet.http.*;
 import java.io.IOException;
+import java.io.PrintWriter;
 
 /**
  * @author kristina
@@ -36,16 +36,30 @@ public class ControlPonentes extends HttpServlet {
      * @param request  servlet request
      * @param response servlet response
      */
-    protected void processRequest(HttpServletRequest request, HttpServletResponse response) throws IOException {
+    private void processRequest(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         String codigo = request.getParameter("txtCodigo");
         String password = request.getParameter("txtPassword");
 
-        HttpSession sesion = request.getSession(true);
-        Conexion con = new Conexion();
-        Ponente ponente = con.buscarPonente(codigo, password);
+        Ponente ponente = new Conexion().buscarPonente(codigo, password);
         LOG.info("Se obtuvo el ponente {}", EventosFISIUtils.toString(ponente));
-        sesion.setAttribute("ponente", ponente);
-        response.sendRedirect("MostrarPonente.jsp");
+
+        if (ponente != null) {
+            HttpSession session = request.getSession(true);
+            session.setAttribute("ponente", ponente);
+            //setting session to expiry in 30 mins
+            session.setMaxInactiveInterval(2 * 60);
+
+            Cookie userName = new Cookie("codigo", codigo);
+            response.addCookie(userName);
+            //Get the encoded URL string
+            String encodedURL = response.encodeRedirectURL("MostrarPonente.jsp");
+            response.sendRedirect(encodedURL);
+        } else {
+            RequestDispatcher rd = getServletContext().getRequestDispatcher("/ponentesIngreso.html");
+            PrintWriter out = response.getWriter();
+            out.println("<p class='error'>No seleccion&oacute; bien.</p>");
+            rd.include(request, response);
+        }
     }
 
     // <editor-fold defaultstate="collapsed" desc="HttpServlet methods. Click on the + sign on the left to edit the code.">
@@ -57,7 +71,7 @@ public class ControlPonentes extends HttpServlet {
      * @param response servlet response
      */
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
-            throws IOException {
+            throws ServletException, IOException {
         processRequest(request, response);
     }
 
@@ -68,7 +82,7 @@ public class ControlPonentes extends HttpServlet {
      * @param response servlet response
      */
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
-            throws IOException {
+            throws ServletException, IOException {
         processRequest(request, response);
     }
 

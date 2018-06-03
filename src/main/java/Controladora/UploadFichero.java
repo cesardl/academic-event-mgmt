@@ -50,7 +50,7 @@ public class UploadFichero extends HttpServlet {
      * @param request  servlet request
      * @param response servlet response
      */
-    protected void processRequest(HttpServletRequest request, HttpServletResponse response)
+    private void processRequest(HttpServletRequest request, HttpServletResponse response)
             throws IOException {
         HttpSession sesion = request.getSession(true);
         Ponente p = (Ponente) sesion.getAttribute("ponente");
@@ -60,9 +60,10 @@ public class UploadFichero extends HttpServlet {
         out.println("<html>");
         out.println("<head>");
         out.println("<title>Servlet UploadFichero</title>");
+        out.println("<link rel='stylesheet' href='css/styles.css'>");
         out.println("</head>");
         out.println("<body>");
-        //out.println("<h1>Servlet UploadFichero at " + request.getContextPath () + "</h1>");
+        out.println("<h3>Servlet UploadFichero at " + request.getContextPath() + "</h3>");
         LOG.info("Comenzamos procesamiento ficheros");
         boolean b = procesaFicheros(request, out, con, p);
         if (b) {
@@ -156,7 +157,7 @@ public class UploadFichero extends HttpServlet {
 
             for (FileItem actual : fileItems) {
                 String fileName = actual.getName();
-                out.println("<br>Se ha subido el fichero <b><i>" + fileName + "</i></b><br />");
+                out.println("<br />Se ha subido el fichero <b><i>" + fileName + "</i></b><br /><br />");
 
                 // construimos un objeto file para recuperar el trayecto completo
                 LOG.info("El nombre del fichero es {}, content-type {}", fileName, actual.getContentType());
@@ -174,6 +175,9 @@ public class UploadFichero extends HttpServlet {
 
         } catch (Exception e) {
             LOG.error("Error de Aplicacion", e);
+            out.print("<p class='error'>No selecciono bien<br /><br />");
+            out.print("Message:<br/>" + e.getMessage());
+            out.print("</p>");
             return false;
         }
         return true;

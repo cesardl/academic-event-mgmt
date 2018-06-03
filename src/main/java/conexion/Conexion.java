@@ -14,10 +14,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import utils.EventosFISIUtils;
 
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 
 import static utils.EventosFISIUtils.*;
 
@@ -28,21 +25,12 @@ public class Conexion {
 
     private static final Logger LOG = LoggerFactory.getLogger(Conexion.class);
 
-
-    java.sql.Statement st;
-    ResultSet respuesta;
     private Connection conn;
 
     public Conexion() {
         try {
             Class.forName(JDBC_Driver);
             LOG.debug("Driver ODBC instanciado");
-
-        } catch (Exception ex) {
-            LOG.error(ex.getMessage(), ex);
-        }
-
-        try {
             conn = DriverManager.getConnection(DATABASE_URL, USERNAME, PASSWORD);
             LOG.debug("BD de SQL en modo ODBC instalado");
         } catch (Exception ex) {
@@ -50,22 +38,20 @@ public class Conexion {
         }
     }
 
-    public ResultSet consultas(String consulta) {
+    private ResultSet consultas(PreparedStatement ps) {
         ResultSet rs = null;
         try {
-            st = conn.createStatement();
-            rs = st.executeQuery(consulta);
+            rs = ps.executeQuery();
         } catch (SQLException sql) {
             LOG.error("Error al consultar", sql);
         }
         return rs;
     }
 
-    public int operacion(String consulta) {
+    private int operacion(PreparedStatement ps) {
         int m = 0;
         try {
-            st = conn.createStatement();
-            m = st.executeUpdate(consulta);
+            m = ps.executeUpdate();
         } catch (SQLException sql) {
             LOG.error("Error al hacer la operacion", sql);
         }
@@ -76,13 +62,14 @@ public class Conexion {
         String consulta = "SELECT Cod_Ponente,Nombres,Apellido_Pat,Apellido_Mat," +
                 "CorreoElectronico,Provincia,Ciudad,Pais,Direccion,Telefono," +
                 "Password,FechaNacimiento,Sexo,Institucion,DNI,Cargo " +
-                "FROM Ponente " +
-                "WHERE Cod_Ponente = '" + codigo + "' and " +
-                "Password ='" + password + "'";
+                "FROM Ponente WHERE Cod_Ponente = ? and Password = ?";
         LOG.debug(SQL_LOG_TEMPLATE, consulta);
         Ponente p = null;
         try {
-            ResultSet rs = consultas(consulta);
+            PreparedStatement ps = conn.prepareStatement(consulta);
+            ps.setString(1, codigo);
+            ps.setString(2, password);
+            ResultSet rs = consultas(ps);
             if (rs.next()) {
                 p = new Ponente();
                 p.setCodigo_Ponente(rs.getString("Cod_Ponente"));
@@ -122,7 +109,8 @@ public class Conexion {
                 p.getCargo() + "')";
         LOG.debug(SQL_LOG_TEMPLATE, consulta);
         try {
-            m = operacion(consulta);
+            PreparedStatement ps = conn.prepareStatement(consulta);
+            m = operacion(ps);
         } catch (Exception e) {
             LOG.error("Error insertando nuevo cliente", e);
         }
@@ -130,13 +118,14 @@ public class Conexion {
     }
 
     public int guardarFicheroPonente(Ponente p, String file) {
-        String consulta = "UPDATE Ponente " +
-                "SET filename ='" + file + "' " +
-                "WHERE dni ='" + p.getDNI() + "'";
+        String consulta = "UPDATE Ponente SET filename = ? WHERE dni = ?";
         LOG.debug(SQL_LOG_TEMPLATE, consulta);
         int m = 0;
         try {
-            m = operacion(consulta);
+            PreparedStatement ps = conn.prepareStatement(consulta);
+            ps.setString(1, file);
+            ps.setString(2, p.getDNI());
+            m = operacion(ps);
         } catch (Exception e) {
             LOG.error("Error al guardar fichero en la bd", e);
         }

@@ -37,7 +37,7 @@ public class ControlInsercionPonente extends HttpServlet {
      * @param request  servlet request
      * @param response servlet response
      */
-    protected void processRequest(HttpServletRequest request, HttpServletResponse response) throws IOException {
+    private void processRequest(HttpServletRequest request, HttpServletResponse response) throws IOException {
         HttpSession sesion = request.getSession(true);
         Random generador = new Random();
         Ponente p = new Ponente();
@@ -67,7 +67,7 @@ public class ControlInsercionPonente extends HttpServlet {
         char[] cod = new char[8];
         char[] pass = new char[8];
         for (int i = 0; i < cod.length; i++) {
-            int h = 0;
+            int h;
             String a = p.getNombres();
             do {
                 h = generador.nextInt(a.length());
@@ -76,7 +76,7 @@ public class ControlInsercionPonente extends HttpServlet {
             while (a.charAt(h) == ' ');
             cod[i] = a.charAt(h);
             LOG.trace("Cod " + cod[i]);
-            int k = 0;
+            int k;
             String b = p.getApellido_Pat();
             do {
                 k = generador.nextInt(b.length());
