@@ -6,14 +6,37 @@
 
     <display-name>Eventos FISI</display-name>
 
+    <servlet>
+        <servlet-name>ControlPonentes</servlet-name>
+        <servlet-class>Controladora.ControlPonentes</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>ControlInsercionPonente</servlet-name>
+        <servlet-class>Controladora.ControlInsercionPonente</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>UploadFichero</servlet-name>
+        <servlet-class>Controladora.UploadFichero</servlet-class>
+    </servlet>
+
+    <servlet-mapping>
+        <servlet-name>ControlPonentes</servlet-name>
+        <url-pattern>/ControlPonentes</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>ControlInsercionPonente</servlet-name>
+        <url-pattern>/ControlInsercionPonente</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>UploadFichero</servlet-name>
+        <url-pattern>/UploadFichero</url-pattern>
+    </servlet-mapping>
+
     <session-config>
-        <session-timeout>
-            30
-        </session-timeout>
+        <session-timeout>30</session-timeout>
     </session-config>
+
     <welcome-file-list>
-        <welcome-file>
-            index.jsp
-        </welcome-file>
+        <welcome-file>index.jsp</welcome-file>
     </welcome-file-list>
 </web-app>

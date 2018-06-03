@@ -8,53 +8,51 @@
  */
 
 package Controladora;
-import java.sql.*;
-import Logica.*;
-import Entidad.*;
+
+import Entidad.Asistente;
+import Logica.BLAsistente;
+import Logica.BLConferenciaProgramada;
+
+import java.sql.ResultSet;
 
 /**
- *
  * @author kristina
  */
 public class Controlador {
-    
-    /** Creates a new instance of Controlador */
+
+    private BLAsistente blas;
+
+    /**
+     * Creates a new instance of Controlador
+     */
     public Controlador() {
-    }  
-    public boolean verificarAsistente(String codigo,String pass)
-    {
-     BLAsistente blas=new BLAsistente();
-     return blas.verificarAsistente(codigo,pass);
+        blas = new BLAsistente();
     }
-    
-    public Asistente enviarAsistente(String codigo,String pass)
-    {
-     BLAsistente blas=new BLAsistente();
-     return blas.enviarAsistente(codigo,pass);
+
+    public boolean verificarAsistente(String codigo, String pass) {
+        return blas.verificarAsistente(codigo, pass);
     }
-    public int registrarUsuario(Asistente A)
-    {
-     BLAsistente blas=new BLAsistente();
-     int error=blas.registrarUsuario(A);     
-     return error;
+
+    public Asistente enviarAsistente(String codigo, String pass) {
+        return blas.enviarAsistente(codigo, pass);
     }
-    
-    public ResultSet tipoAsistente()
-    {
-     BLAsistente blas=new BLAsistente();
-     return blas.tipoAsistente();
+
+    public int registrarUsuario(Asistente A) {
+        int error = blas.registrarUsuario(A);
+        return error;
     }
-    
-    public String ultCodigo()
-    {
-      BLAsistente blas=new BLAsistente();
-      return blas.ultCodigo();
+
+    public ResultSet tipoAsistente() {
+        return blas.tipoAsistente();
     }
-    
-    public ResultSet enviarConferencias()
-    {
-     BLConferenciaProgramada blc=new BLConferenciaProgramada();
-     return blc.enviarConferencias();
+
+    public String ultCodigo() {
+        return blas.ultCodigo();
     }
-    
+
+    public ResultSet enviarConferencias() {
+        BLConferenciaProgramada blc = new BLConferenciaProgramada();
+        return blc.enviarConferencias();
+    }
+
 }

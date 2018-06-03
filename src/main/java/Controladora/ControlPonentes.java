@@ -11,53 +11,69 @@ package Controladora;
 
 import Entidad.Ponente;
 import conexion.Conexion;
-import java.io.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import utils.EventosFISIUtils;
 
-import javax.servlet.*;
-import javax.servlet.http.*;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
+import java.io.IOException;
 
 /**
- *
  * @author kristina
  */
 public class ControlPonentes extends HttpServlet {
-    
-    /** Processes requests for both HTTP <code>GET</code> and <code>POST</code> methods.
-     * @param request servlet request
+
+    private static final long serialVersionUID = -3830815957710183843L;
+
+    private static final Logger LOG = LoggerFactory.getLogger(ControlPonentes.class);
+
+    /**
+     * Processes requests for both HTTP <code>GET</code> and <code>POST</code> methods.
+     *
+     * @param request  servlet request
      * @param response servlet response
      */
-    protected void processRequest(HttpServletRequest request, HttpServletResponse response)
-    throws ServletException, IOException {
-        String codigo = (String) request.getParameter("txtCodigo");
-        String password = (String) request.getParameter("txtPassword");
-        
+    protected void processRequest(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        String codigo = request.getParameter("txtCodigo");
+        String password = request.getParameter("txtPassword");
+
         HttpSession sesion = request.getSession(true);
         Conexion con = new Conexion();
-        Ponente ponente = con.buscarPonente(codigo,password);
-        sesion.setAttribute("ponente",ponente);
+        Ponente ponente = con.buscarPonente(codigo, password);
+        LOG.info("Se obtuvo el ponente {}", EventosFISIUtils.toString(ponente));
+        sesion.setAttribute("ponente", ponente);
         response.sendRedirect("MostrarPonente.jsp");
     }
-    
+
     // <editor-fold defaultstate="collapsed" desc="HttpServlet methods. Click on the + sign on the left to edit the code.">
-    /** Handles the HTTP <code>GET</code> method.
-     * @param request servlet request
+
+    /**
+     * Handles the HTTP <code>GET</code> method.
+     *
+     * @param request  servlet request
      * @param response servlet response
      */
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
-    throws ServletException, IOException {
+            throws IOException {
         processRequest(request, response);
     }
-    
-    /** Handles the HTTP <code>POST</code> method.
-     * @param request servlet request
+
+    /**
+     * Handles the HTTP <code>POST</code> method.
+     *
+     * @param request  servlet request
      * @param response servlet response
      */
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
-    throws ServletException, IOException {
+            throws IOException {
         processRequest(request, response);
     }
-    
-    /** Returns a short description of the servlet.
+
+    /**
+     * Returns a short description of the servlet.
      */
     public String getServletInfo() {
         return "Short description";

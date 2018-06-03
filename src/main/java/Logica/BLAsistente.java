@@ -8,53 +8,57 @@
  */
 
 package Logica;
+
 import Datos.DAasistente;
-import java.sql.*;
-import java.lang.*;
-import Entidad.*;
+import Entidad.Asistente;
+
+import java.sql.ResultSet;
 
 /**
- *
  * @author kristina
  */
 public class BLAsistente {
-    
-    /** Creates a new instance of BLAsistente */
+
+    private DAasistente daas;
+
+    /**
+     * Creates a new instance of BLAsistente
+     */
     public BLAsistente() {
+        daas = new DAasistente();
     }
-    public boolean verificarAsistente(String codigo, String pass)
-    {
-     DAasistente daas=new DAasistente();
-     return daas.verificarAsistente(codigo,pass);
+
+    public boolean verificarAsistente(String codigo, String pass) {
+        return daas.verificarAsistente(codigo, pass);
     }
-    
-    public Asistente enviarAsistente(String codigo, String pass)
-    {
-     DAasistente daas=new DAasistente();
-     return daas.enviarAsistente(codigo,pass);
+
+    public Asistente enviarAsistente(String codigo, String pass) {
+        return daas.enviarAsistente(codigo, pass);
     }
-    
-    public int registrarUsuario(Asistente A)
-    {
-     int error=0;
-     
-     if(A.getPassword().length()>20){error=error+1;}     
-     
-     String cad=A.getCorreoElectronico();
-     int i=cad.indexOf("@");
-     if(i!=-1)
-     {
-     cad=cad.substring(i+1,cad.length());
-     if(cad.indexOf("@")!=-1){error=error+2;}
-     }
-     
-     int dia=0,mes=0,anho=0,band=0;
-     cad=A.getFechaNacimiento();
-     anho=Integer.parseInt(cad.substring(0,cad.indexOf("-")));
-     cad=cad.substring(cad.indexOf("-")+1,cad.length());
-     mes=Integer.parseInt(cad.substring(0,cad.indexOf("-")));
-     cad=cad.substring(cad.indexOf("-")+1,cad.length());
-     dia=Integer.parseInt(cad);
+
+    public int registrarUsuario(Asistente A) {
+        int error = 0;
+
+        if (A.getPassword().length() > 20) {
+            error = error + 1;
+        }
+
+        String cad = A.getCorreoElectronico();
+        int i = cad.indexOf("@");
+        if (i != -1) {
+            cad = cad.substring(i + 1, cad.length());
+            if (cad.indexOf("@") != -1) {
+                error = error + 2;
+            }
+        }
+
+        int dia = 0, mes = 0, anho = 0, band = 0;
+        cad = A.getFechaNacimiento();
+        anho = Integer.parseInt(cad.substring(0, cad.indexOf("-")));
+        cad = cad.substring(cad.indexOf("-") + 1, cad.length());
+        mes = Integer.parseInt(cad.substring(0, cad.indexOf("-")));
+        cad = cad.substring(cad.indexOf("-") + 1, cad.length());
+        dia = Integer.parseInt(cad);
      /*if(dia>31||mes>12||anho<1930){band=2;}     
      if(mes==2&&dia>29){band=2;}
      if(mes==2&&dia==29&&anho%4!=0){band=2;}     
@@ -63,18 +67,13 @@ public class BLAsistente {
      if(band==2)
      {
       error=error+100;
-     }   */ 
-     if(error==0)
-     {
-      DAasistente daas=new DAasistente();   
-      if(daas.registrarUsuario(A))
-      {    
-       error=0;
-      }
-      else
-      {
-       error=7;
-      }
+     }   */
+        if (error == 0) {
+            if (daas.registrarUsuario(A)) {
+                error = 0;
+            } else {
+                error = 7;
+            }
       /*DAasistente daas=new DAasistente();
       if(daas.verificaPago(codcuenta,Integer.toString(A.getCod_tipo()),"N"))
       {
@@ -85,20 +84,17 @@ public class BLAsistente {
       else
       {
        error=7; 
-      } */       
-     }     
-     return error;
+      } */
+        }
+        return error;
     }
-    
-    public ResultSet tipoAsistente()
-    {
-     DAasistente daas=new DAasistente();
-     return daas.tipoAsistente();
+
+    public ResultSet tipoAsistente() {
+        return daas.tipoAsistente();
     }
-    public String ultCodigo()
-    {
-      DAasistente daas=new DAasistente();
-      return daas.ultCodigo();
+
+    public String ultCodigo() {
+        return daas.ultCodigo();
     }
-    
+
 }

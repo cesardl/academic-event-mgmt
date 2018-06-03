@@ -10,21 +10,23 @@
 package Logica;
 
 import Datos.DAConferenciaProgramada;
-import java.sql.*;
+
+import java.sql.ResultSet;
 
 /**
- *
  * @author kristina
  */
 public class BLConferenciaProgramada {
-    
-    /** Creates a new instance of BLConferenciaProgramada */
+
+    /**
+     * Creates a new instance of BLConferenciaProgramada
+     */
     public BLConferenciaProgramada() {
     }
-    public ResultSet enviarConferencias()
-    {
-     DAConferenciaProgramada dac=new DAConferenciaProgramada();
-     return dac.enviarConferencias();
+
+    public ResultSet enviarConferencias() {
+        DAConferenciaProgramada dac = new DAConferenciaProgramada();
+        return dac.enviarConferencias();
     }
-    
+
 }

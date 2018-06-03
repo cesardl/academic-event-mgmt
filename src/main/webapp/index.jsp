@@ -14,7 +14,7 @@ on Libraries node in Projects view can be used to add the JSTL 1.1 library.
 <html>
 <head>
 <title>Eventos FISI</title>
-<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <script language="JavaScript" type="text/JavaScript">
 <!--
 function MM_reloadPage(init) {  //reloads the window if Nav4 resized

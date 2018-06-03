@@ -14,7 +14,7 @@ on Libraries node in Projects view can be used to add the JSTL 1.1 library.
 <html>
 <head>
 <title>Documento sin t&iacute;tulo</title>
-<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <style type="text/css">
 <!--
 body {
@@ -51,7 +51,7 @@ body {
     </form></td>
   </tr>
   <tr>
-    <td><form name="form4" method="post" action="Verificar.jsp" name="form2" target="mainFrame">
+    <td><form name="form4" method="post" action="Verificar.jsp" target="mainFrame">
       <div align="center">
         <input type="submit" name="Submit4" value="Usuario">
       </div>
@@ -60,7 +60,7 @@ body {
   <tr>
     <form action="ponentesIngreso.html" method="post" name="form5" target="mainFrame">
       <div align="center">
-        <input type="submit" name="Submit2" value="Ponente" onClick="ponentesIngreso.html">
+        <input type="submit" name="Submit2" value="Ponente"/>
       </div>
     </form>
   </tr>
