@@ -10,28 +10,30 @@
 package Entidad;
 
 /**
- *
  * @author kristina
  */
 public class Conferencia {
-    
-    /** Creates a new instance of Conferencia */
+
+    /**
+     * Creates a new instance of Conferencia
+     */
     private String Codigo_Conferencia;
     private String Nombre;
     private String Descripcion;
     private String Cod_Auspiciador;
-    public Conferencia() {        
-    setCodigo_Conferencia("");
-    setNombre("");
-    setDescripcion("");
-    setCod_Auspiciador("");
+
+    public Conferencia() {
+        setCodigo_Conferencia("");
+        setNombre("");
+        setDescripcion("");
+        setCod_Auspiciador("");
     }
-    
-    public Conferencia(String CodigoConferencia,String nombre,String descripcion, String codauspiciador) {
+
+    public Conferencia(String CodigoConferencia, String nombre, String descripcion, String codauspiciador) {
         setCodigo_Conferencia(CodigoConferencia);
         setNombre(nombre);
         setDescripcion(descripcion);
-        setCod_Auspiciador(codauspiciador);        
+        setCod_Auspiciador(codauspiciador);
     }
 
     public String getCodigo_Conferencia() {
@@ -65,5 +67,5 @@ public class Conferencia {
     public void setCod_Auspiciador(String Cod_Auspiciador) {
         this.Cod_Auspiciador = Cod_Auspiciador;
     }
-    
+
 }

@@ -4,7 +4,7 @@ import org.apache.commons.lang.builder.ToStringBuilder;
 import org.apache.commons.lang.builder.ToStringStyle;
 
 import java.text.SimpleDateFormat;
-import java.util.Calendar;
+import java.time.LocalDate;
 import java.util.Date;
 
 /**
@@ -25,12 +25,8 @@ public class EventosFISIUtils {
         return ToStringBuilder.reflectionToString(object, ToStringStyle.MULTI_LINE_STYLE);
     }
 
-    public static Date build(String year, String month, String dayOfMonth) {
-        Calendar calendar = Calendar.getInstance();
-        calendar.set(Calendar.YEAR, Integer.parseInt(year));
-        calendar.set(Calendar.MONTH, Integer.parseInt(month));
-        calendar.set(Calendar.DAY_OF_MONTH, Integer.parseInt(dayOfMonth));
-        return calendar.getTime();
+    public static LocalDate build(String year, String month, String dayOfMonth) {
+        return LocalDate.of(Integer.parseInt(year), Integer.parseInt(month), Integer.parseInt(dayOfMonth));
     }
 
     public static String formatShortDate(Date date) {

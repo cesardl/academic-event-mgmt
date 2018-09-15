@@ -9,7 +9,7 @@
 
 package Entidad;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 /**
  * @author kristina
@@ -30,7 +30,7 @@ public class Ponente {
     private String Direccion;
     private String Telefono;
     private String Password;
-    private Date FechaNacimiento;
+    private LocalDate FechaNacimiento;
     private char sexo;
     private String Institucion;
     private String DNI;
@@ -48,7 +48,7 @@ public class Ponente {
         setDireccion("");
         setTelefono("");
         setPassword("");
-        setFechaNacimiento(new Date());
+        setFechaNacimiento(LocalDate.now());
         setSexo(' ');
         setInstitucion("");
         setDNI("");
@@ -66,7 +66,7 @@ public class Ponente {
                    String direccion,
                    String telefono,
                    String password,
-                   Date fechaNacimiento,
+                   LocalDate fechaNacimiento,
                    char Sexo,
                    String institucion,
                    String dni,
@@ -177,11 +177,11 @@ public class Ponente {
         this.Password = Password;
     }
 
-    public Date getFechaNacimiento() {
+    public LocalDate getFechaNacimiento() {
         return FechaNacimiento;
     }
 
-    public void setFechaNacimiento(Date FechaNacimiento) {
+    public void setFechaNacimiento(LocalDate FechaNacimiento) {
         this.FechaNacimiento = FechaNacimiento;
     }
 

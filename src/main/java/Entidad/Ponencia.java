@@ -10,17 +10,19 @@
 package Entidad;
 
 /**
- *
  * @author kristina
  */
 public class Ponencia {
-    
-    /** Creates a new instance of Ponencia */
+
+    /**
+     * Creates a new instance of Ponencia
+     */
     private String Cod_Ponencia;
     private String Codigo_Ponente;
     private String Titulo;
     private String Descripcion;
     private String LinkDescarga;
+
     public Ponencia() {
         setCod_Ponencia("");
         setCodigo_Ponente("");
@@ -28,15 +30,15 @@ public class Ponencia {
         setDescripcion("");
         setLinkDescarga("");
     }
-    
-    public Ponencia(String CodPonencia,String CodigoPonente,String titulo,String descripcion,String linkdescarga) {
+
+    public Ponencia(String CodPonencia, String CodigoPonente, String titulo, String descripcion, String linkdescarga) {
         setCod_Ponencia(CodPonencia);
         setCodigo_Ponente(CodigoPonente);
         setTitulo(titulo);
         setDescripcion(descripcion);
         setLinkDescarga(linkdescarga);
     }
-    
+
     public String getCod_Ponencia() {
         return Cod_Ponencia;
     }
@@ -76,5 +78,5 @@ public class Ponencia {
     public void setLinkDescarga(String LinkDescarga) {
         this.LinkDescarga = LinkDescarga;
     }
-    
+
 }

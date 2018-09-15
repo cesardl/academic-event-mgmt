@@ -10,17 +10,19 @@
 package Entidad;
 
 /**
- *
  * @author kristina
  */
 public class Conferencia_Programada {
-    
-    /** Creates a new instance of Conferencia_Programada */
+
+    /**
+     * Creates a new instance of Conferencia_Programada
+     */
     private String Codigo_Conferencia;
     private String Codigo_Ambiente;
     private String Hora_Inicio;
     private String Hora_Fin;
     private String Dia;
+
     public Conferencia_Programada() {
         setCodigo_Conferencia("");
         setCodigo_Ambiente("");
@@ -28,8 +30,8 @@ public class Conferencia_Programada {
         setHora_Fin("");
         setDia("");
     }
-    
-    public Conferencia_Programada(String CodigoConferencia,String CodigoAmbiente,String HoraInicio,String HoraFin,String dia) {
+
+    public Conferencia_Programada(String CodigoConferencia, String CodigoAmbiente, String HoraInicio, String HoraFin, String dia) {
         setCodigo_Conferencia(CodigoConferencia);
         setCodigo_Ambiente(CodigoAmbiente);
         setHora_Inicio(HoraInicio);
@@ -76,5 +78,5 @@ public class Conferencia_Programada {
     public void setDia(String Dia) {
         this.Dia = Dia;
     }
-    
+
 }

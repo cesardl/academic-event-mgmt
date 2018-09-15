@@ -7,6 +7,7 @@ import org.junit.runners.JUnit4;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.mockito.runners.MockitoJUnitRunner;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -22,7 +23,7 @@ import static org.mockito.Mockito.when;
  *
  * @author Cesardl
  */
-@RunWith(JUnit4.class)
+@RunWith(MockitoJUnitRunner.class)
 public class ControlInsercionPonenteTest {
 
     private static final String FAKE_URL = "fake.fk/hello";
@@ -38,8 +39,6 @@ public class ControlInsercionPonenteTest {
 
     @Before
     public void setUp() throws Exception {
-        MockitoAnnotations.initMocks(this);
-
         //  Set up some fake HTTP requests
         when(mockRequest.getRequestURI()).thenReturn(FAKE_URL);
 

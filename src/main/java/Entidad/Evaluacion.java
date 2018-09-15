@@ -10,22 +10,24 @@
 package Entidad;
 
 /**
- *
  * @author kristina
  */
 public class Evaluacion {
-    
-    /** Creates a new instance of Evaluacion */
+
+    /**
+     * Creates a new instance of Evaluacion
+     */
     private String Cod_Ponencia;
     private String Codigo_Organizador;
     private int Calificacion;
+
     public Evaluacion() {
         setCod_Ponencia("");
         setCodigo_Organizador("");
         setCalificacion(0);
     }
-    
-    public Evaluacion(String CodPonencia,String CodigoOrganizador,int calificacion) {
+
+    public Evaluacion(String CodPonencia, String CodigoOrganizador, int calificacion) {
         setCod_Ponencia(CodPonencia);
         setCodigo_Organizador(CodigoOrganizador);
         setCalificacion(calificacion);
@@ -54,6 +56,6 @@ public class Evaluacion {
     public void setCalificacion(int Calificacion) {
         this.Calificacion = Calificacion;
     }
-    
-    
+
+
 }

@@ -36,24 +36,24 @@ public class BLAsistente {
         return daas.enviarAsistente(codigo, pass);
     }
 
-    public int registrarUsuario(Asistente A) {
+    public int registrarUsuario(Asistente asistente) {
         int error = 0;
 
-        if (A.getPassword().length() > 20) {
+        if (asistente.getPassword().length() > 20) {
             error = error + 1;
         }
 
-        String cad = A.getCorreoElectronico();
+        String cad = asistente.getCorreoElectronico();
         int i = cad.indexOf("@");
         if (i != -1) {
             cad = cad.substring(i + 1, cad.length());
-            if (cad.indexOf("@") != -1) {
+            if (cad.contains("@")) {
                 error = error + 2;
             }
         }
 
         int dia = 0, mes = 0, anho = 0, band = 0;
-        cad = A.getFechaNacimiento();
+        cad = asistente.getFechaNacimiento();
         anho = Integer.parseInt(cad.substring(0, cad.indexOf("-")));
         cad = cad.substring(cad.indexOf("-") + 1, cad.length());
         mes = Integer.parseInt(cad.substring(0, cad.indexOf("-")));
@@ -69,7 +69,7 @@ public class BLAsistente {
       error=error+100;
      }   */
         if (error == 0) {
-            if (daas.registrarUsuario(A)) {
+            if (daas.registrarUsuario(asistente)) {
                 error = 0;
             } else {
                 error = 7;

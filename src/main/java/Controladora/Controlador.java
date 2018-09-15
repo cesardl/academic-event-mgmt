@@ -6,7 +6,6 @@
  * To change this template, choose Tools | Template Manager
  * and open the template in the editor.
  */
-
 package Controladora;
 
 import Entidad.Asistente;
@@ -38,8 +37,7 @@ public class Controlador {
     }
 
     public int registrarUsuario(Asistente A) {
-        int error = blas.registrarUsuario(A);
-        return error;
+        return blas.registrarUsuario(A);
     }
 
     public ResultSet tipoAsistente() {
@@ -51,8 +49,7 @@ public class Controlador {
     }
 
     public ResultSet enviarConferencias() {
-        BLConferenciaProgramada blc = new BLConferenciaProgramada();
-        return blc.enviarConferencias();
+        return new BLConferenciaProgramada().enviarConferencias();
     }
 
 }

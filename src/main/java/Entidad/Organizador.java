@@ -10,14 +10,15 @@
 package Entidad;
 
 /**
- *
  * @author kristina
  */
 public class Organizador {
-    
-    /** Creates a new instance of Organizador */
-    private String Codigo_Organizador;    
-    private String Codigo_Tipo_Equipo;    
+
+    /**
+     * Creates a new instance of Organizador
+     */
+    private String Codigo_Organizador;
+    private String Codigo_Tipo_Equipo;
     private String Nombres;
     private String Apellido_Pat;
     private String Apellido_Mat;
@@ -33,6 +34,7 @@ public class Organizador {
     private String Institucion;
     private String DNI;
     private String Cargo;
+
     public Organizador() {
         setCodigo_Organizador("");
         setCodigo_Tipo_Equipo("");
@@ -50,27 +52,27 @@ public class Organizador {
         setSexo(' ');
         setInstitucion("");
         setDNI("");
-        setCargo(""); 
+        setCargo("");
     }
-    
-    public Organizador(String CodigoOrganizador,    
-    String CodigoTipoEquipo,
-    String nombres,
-    String ApellidoPat,
-    String ApellidoMat,
-    String correoElectronico,
-    String provincia,
-    String ciudad,
-    String pais,
-    String direccion,
-    String telefono,
-    String password,
-    String fechaNacimiento,
-    char Sexo,
-    String institucion,
-    String dni,
-    String cargo) {
-        setCodigo_Organizador(CodigoOrganizador);        
+
+    public Organizador(String CodigoOrganizador,
+                       String CodigoTipoEquipo,
+                       String nombres,
+                       String ApellidoPat,
+                       String ApellidoMat,
+                       String correoElectronico,
+                       String provincia,
+                       String ciudad,
+                       String pais,
+                       String direccion,
+                       String telefono,
+                       String password,
+                       String fechaNacimiento,
+                       char Sexo,
+                       String institucion,
+                       String dni,
+                       String cargo) {
+        setCodigo_Organizador(CodigoOrganizador);
         setCodigo_Tipo_Equipo(CodigoTipoEquipo);
         setNombres(nombres);
         setApellido_Pat(ApellidoPat);
@@ -86,7 +88,7 @@ public class Organizador {
         setSexo(Sexo);
         setInstitucion(institucion);
         setDNI(dni);
-        setCargo(cargo); 
+        setCargo(cargo);
     }
 
     public String getCodigo_Organizador() {
@@ -224,5 +226,5 @@ public class Organizador {
     public void setCargo(String Cargo) {
         this.Cargo = Cargo;
     }
-    
+
 }

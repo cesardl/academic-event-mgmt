@@ -10,22 +10,25 @@
 package Entidad;
 
 /**
- *
  * @author kristina
  */
 public class Tipo_Asistente {
-    
+
     private int Codigo_Tipo;
     private String Descripcion;
-    /** Creates a new instance of Tipo_Asistente */    
+
+    /**
+     * Creates a new instance of Tipo_Asistente
+     */
     public Tipo_Asistente() {
-        setCodigo_Tipo(0);        
+        setCodigo_Tipo(0);
         setDescripcion("");
     }
-    public Tipo_Asistente(int codtipo,String desc) {
-        setCodigo_Tipo(codtipo);        
+
+    public Tipo_Asistente(int codtipo, String desc) {
+        setCodigo_Tipo(codtipo);
         setDescripcion(desc);
-    }    
+    }
 
     public int getCodigo_Tipo() {
         return Codigo_Tipo;

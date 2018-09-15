@@ -10,24 +10,26 @@
 package Entidad;
 
 /**
- *
  * @author kristina
  */
 public class Asistente_Conferencia {
-    
-    /** Creates a new instance of Asistente_Conferencia */
+
+    /**
+     * Creates a new instance of Asistente_Conferencia
+     */
     private String Codigo_Conferencia;
     private String Cod_Asistente;
     private char Asistio;
     private int Certificado_Entregado;
-    public Asistente_Conferencia() {        
+
+    public Asistente_Conferencia() {
         setCodigo_Conferencia("");
         setCod_Asistente("");
         setAsistio('F');
         setCertificado_Entregado(0);
     }
-    
-    public Asistente_Conferencia(String CodigoConferencia,String CodAsistente,char asistio,int CertificadoEntregado) {        
+
+    public Asistente_Conferencia(String CodigoConferencia, String CodAsistente, char asistio, int CertificadoEntregado) {
         setCodigo_Conferencia(CodigoConferencia);
         setCod_Asistente(CodAsistente);
         setAsistio(asistio);
@@ -65,5 +67,5 @@ public class Asistente_Conferencia {
     public void setCertificado_Entregado(int Certificado_Entregado) {
         this.Certificado_Entregado = Certificado_Entregado;
     }
-    
+
 }

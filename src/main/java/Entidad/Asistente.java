@@ -10,12 +10,13 @@
 package Entidad;
 
 /**
- *
  * @author kristina
  */
 public class Asistente {
-    
-    /** Creates a new instance of Asistente */
+
+    /**
+     * Creates a new instance of Asistente
+     */
     private String cod_asistente;
     private int cod_tipo;
     private String Nombres;
@@ -33,6 +34,7 @@ public class Asistente {
     private String Institucion;
     private String DNI;
     private String Cargo;
+
     public Asistente() {
         setCod_asistente("");
         setCod_tipo(0);
@@ -50,26 +52,26 @@ public class Asistente {
         setSexo(' ');
         setInstitucion("");
         setDNI("");
-        setCargo(""); 
+        setCargo("");
     }
-    
+
     public Asistente(String codasistente,
-    int codtipo,
-    String nombres,
-    String ApellidoPat,
-    String ApellidoMat,
-    String correoElectronico,
-    String provincia,
-    String ciudad,
-    String pais,
-    String direccion,
-    String telefono,
-    String password,
-    String fechaNacimiento,
-    char Sexo,
-    String institucion,
-    String dni,
-    String cargo) {
+                     int codtipo,
+                     String nombres,
+                     String ApellidoPat,
+                     String ApellidoMat,
+                     String correoElectronico,
+                     String provincia,
+                     String ciudad,
+                     String pais,
+                     String direccion,
+                     String telefono,
+                     String password,
+                     String fechaNacimiento,
+                     char Sexo,
+                     String institucion,
+                     String dni,
+                     String cargo) {
         setCod_asistente(codasistente);
         setCod_tipo(codtipo);
         setNombres(nombres);
@@ -86,7 +88,7 @@ public class Asistente {
         setSexo(Sexo);
         setInstitucion(institucion);
         setDNI(dni);
-        setCargo(cargo); 
+        setCargo(cargo);
     }
 
     public String getCod_asistente() {
@@ -224,6 +226,6 @@ public class Asistente {
     public void setCargo(String Cargo) {
         this.Cargo = Cargo;
     }
-    
-    
+
+
 }

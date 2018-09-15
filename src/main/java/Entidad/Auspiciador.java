@@ -10,24 +10,26 @@
 package Entidad;
 
 /**
- *
  * @author kristina
  */
 public class Auspiciador {
-    
-    /** Creates a new instance of Auspiciador */
+
+    /**
+     * Creates a new instance of Auspiciador
+     */
     private String Cod_Auspiciador;
     private String Descripcion;
     private String Ruta_Imagen;
     private String Link;
+
     public Auspiciador() {
         setCod_Auspiciador("");
         setDescripcion("");
         setRuta_Imagen("");
         setLink("");
     }
-    
-    public Auspiciador(String codauspiciador,String descripcion,String RutaImagen,String link) {
+
+    public Auspiciador(String codauspiciador, String descripcion, String RutaImagen, String link) {
         setCod_Auspiciador(codauspiciador);
         setDescripcion(descripcion);
         setRuta_Imagen(RutaImagen);
@@ -65,5 +67,5 @@ public class Auspiciador {
     public void setLink(String Link) {
         this.Link = Link;
     }
-    
+
 }

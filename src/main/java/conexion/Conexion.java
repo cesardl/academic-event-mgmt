@@ -12,7 +12,6 @@ package conexion;
 import Entidad.Ponente;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import utils.EventosFISIUtils;
 
 import java.sql.*;
 
@@ -83,7 +82,7 @@ public class Conexion {
                 p.setDireccion(rs.getString("Direccion"));
                 p.setTelefono(rs.getString("Telefono"));
                 p.setPassword(rs.getString("Password"));
-                p.setFechaNacimiento(rs.getDate("FechaNacimiento"));
+                p.setFechaNacimiento(rs.getDate("FechaNacimiento").toLocalDate());
                 p.setSexo(rs.getString("Sexo").charAt(0));
                 p.setDNI(rs.getString("DNI"));
                 p.setInstitucion(rs.getString("Institucion"));
@@ -100,16 +99,27 @@ public class Conexion {
         String consulta = "INSERT INTO Ponente (Cod_Ponente,Nombres,Apellido_Pat," +
                 "Apellido_Mat,CorreoElectronico,Provincia,Ciudad,Pais,Direccion," +
                 "Telefono,Password,FechaNacimiento,Sexo,Institucion,DNI,Cargo) " +
-                "VALUES('" + p.getCodigo_Ponente() + "','" + p.getNombres() + "','" +
-                p.getApellido_Pat() + "','" + p.getApellido_Mat() + "','" +
-                p.getCorreoElectronico() + "','" + p.getProvincia() + "','" +
-                p.getCiudad() + "','" + p.getPais() + "','" + p.getDireccion() + "','" +
-                p.getTelefono() + "','" + p.getPassword() + "','" + EventosFISIUtils.formatShortDate(p.getFechaNacimiento()) + "','" +
-                p.getSexo() + "','" + p.getInstitucion() + "','" + p.getDNI() + "','" +
-                p.getCargo() + "')";
+                "VALUES(? ,? ,? ,? ,? , ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         LOG.debug(SQL_LOG_TEMPLATE, consulta);
         try {
             PreparedStatement ps = conn.prepareStatement(consulta);
+            ps.setString(1, p.getCodigo_Ponente());
+            ps.setString(2, p.getNombres());
+            ps.setString(3, p.getApellido_Pat());
+            ps.setString(4, p.getApellido_Mat());
+            ps.setString(5, p.getCorreoElectronico());
+            ps.setString(6, p.getProvincia());
+            ps.setString(7, p.getCiudad());
+            ps.setString(8, p.getPais());
+            ps.setString(9, p.getDireccion());
+            ps.setString(10, p.getTelefono());
+            ps.setString(11, p.getPassword());
+            ps.setDate(12, Date.valueOf(p.getFechaNacimiento()));
+            ps.setString(13, String.valueOf(p.getSexo()));
+            ps.setString(14, p.getInstitucion());
+            ps.setString(15, p.getDNI());
+            ps.setString(16, p.getCargo());
+
             m = operacion(ps);
         } catch (Exception e) {
             LOG.error("Error insertando nuevo cliente", e);

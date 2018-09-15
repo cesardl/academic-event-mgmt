@@ -10,17 +10,19 @@
 package Entidad;
 
 /**
- *
  * @author kristina
  */
 public class Cuenta_Pago {
-    
-    /** Creates a new instance of Cuenta_Pago */
+
+    /**
+     * Creates a new instance of Cuenta_Pago
+     */
     private String Cod_Cuenta;
     private int Codigo_Tipo;
     private String Concepto;
     private float Monto;
     private char Estado;
+
     public Cuenta_Pago() {
         setCod_Cuenta("");
         setCodigo_Tipo(0);
@@ -28,14 +30,15 @@ public class Cuenta_Pago {
         setMonto(0);
         setEstado('N');
     }
-    
-    public Cuenta_Pago(String Cod_Cuenta,int Codigo_Tipo,String Concepto,float Monto,char Estado){
+
+    public Cuenta_Pago(String Cod_Cuenta, int Codigo_Tipo, String Concepto, float Monto, char Estado) {
         setCod_Cuenta(Cod_Cuenta);
         setCodigo_Tipo(Codigo_Tipo);
         setConcepto(Concepto);
         setMonto(Monto);
         setEstado(Estado);
     }
+
     public String getCod_Cuenta() {
         return Cod_Cuenta;
     }
@@ -74,5 +77,5 @@ public class Cuenta_Pago {
 
     public void setEstado(char Estado) {
         this.Estado = Estado;
-    }    
+    }
 }
