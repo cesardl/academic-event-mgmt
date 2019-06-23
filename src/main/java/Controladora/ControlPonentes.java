@@ -43,22 +43,25 @@ public class ControlPonentes extends HttpServlet {
         Ponente ponente = new Conexion().buscarPonente(codigo, password);
         LOG.info("Se obtuvo el ponente {}", EventosFISIUtils.toString(ponente));
 
-        if (ponente != null) {
+        if (ponente == null) {
+            RequestDispatcher rd = getServletContext().getRequestDispatcher("/ponentesIngreso.html");
+            PrintWriter out = response.getWriter();
+            out.println("<p class='error'>No seleccion&oacute; bien.</p>");
+            LOG.debug("Redirecting to ponentesIngreso.html");
+            rd.include(request, response);
+        } else {
             HttpSession session = request.getSession(true);
             session.setAttribute("ponente", ponente);
             //setting session to expiry in 30 mins
             session.setMaxInactiveInterval(2 * 60);
 
             Cookie userName = new Cookie("codigo", codigo);
+            LOG.debug("Adding cookie by username");
             response.addCookie(userName);
             //Get the encoded URL string
             String encodedURL = response.encodeRedirectURL("MostrarPonente.jsp");
+            LOG.debug("Redirecting to MostrarPonente.jsp");
             response.sendRedirect(encodedURL);
-        } else {
-            RequestDispatcher rd = getServletContext().getRequestDispatcher("/ponentesIngreso.html");
-            PrintWriter out = response.getWriter();
-            out.println("<p class='error'>No seleccion&oacute; bien.</p>");
-            rd.include(request, response);
         }
     }
 

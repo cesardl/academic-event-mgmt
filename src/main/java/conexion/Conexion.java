@@ -32,7 +32,7 @@ public class Conexion {
             LOG.debug("Driver ODBC instanciado");
             conn = DriverManager.getConnection(DATABASE_URL, USERNAME, PASSWORD);
             LOG.debug("BD de SQL en modo ODBC instalado");
-        } catch (Exception ex) {
+        } catch (ClassNotFoundException | SQLException ex) {
             LOG.error(ex.getMessage(), ex);
         }
     }
@@ -88,7 +88,7 @@ public class Conexion {
                 p.setInstitucion(rs.getString("Institucion"));
                 p.setCargo(rs.getString("Cargo"));
             }
-        } catch (Exception e) {
+        } catch (SQLException e) {
             LOG.error("Error seleccionando ponente", e);
         }
         return p;
@@ -121,7 +121,7 @@ public class Conexion {
             ps.setString(16, p.getCargo());
 
             m = operacion(ps);
-        } catch (Exception e) {
+        } catch (SQLException e) {
             LOG.error("Error insertando nuevo cliente", e);
         }
         return m;
@@ -136,7 +136,7 @@ public class Conexion {
             ps.setString(1, file);
             ps.setString(2, p.getDNI());
             m = operacion(ps);
-        } catch (Exception e) {
+        } catch (SQLException e) {
             LOG.error("Error al guardar fichero en la bd", e);
         }
         return m;

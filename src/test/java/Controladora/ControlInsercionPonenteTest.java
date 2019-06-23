@@ -3,10 +3,8 @@ package Controladora;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.junit.runners.JUnit4;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
 import org.mockito.runners.MockitoJUnitRunner;
 
 import javax.servlet.http.HttpServletRequest;
@@ -15,8 +13,8 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static support.TestSupport.FAKE_URL;
 
 /**
  * Created on 02/06/2018.
@@ -25,8 +23,6 @@ import static org.mockito.Mockito.when;
  */
 @RunWith(MockitoJUnitRunner.class)
 public class ControlInsercionPonenteTest {
-
-    private static final String FAKE_URL = "fake.fk/hello";
 
     @InjectMocks
     private ControlInsercionPonente servletUnderTest;
@@ -48,15 +44,15 @@ public class ControlInsercionPonenteTest {
     }
 
     @Test
-    public void processRequest() throws IOException {
+    public void processRequestTest() throws IOException {
         when(mockRequest.getParameter("txtDni")).thenReturn("");
-        when(mockRequest.getParameter("txtNombres")).thenReturn("");
-        when(mockRequest.getParameter("txtApellidoP")).thenReturn("");
-        when(mockRequest.getParameter("txtApellidoM")).thenReturn("");
+        when(mockRequest.getParameter("txtNombres")).thenReturn("Cesar");
+        when(mockRequest.getParameter("txtApellidoP")).thenReturn("Diaz");
+        when(mockRequest.getParameter("txtApellidoM")).thenReturn("Ficticio");
         when(mockRequest.getParameter("txtDireccion")).thenReturn("");
         when(mockRequest.getParameter("txtCargo")).thenReturn("");
         when(mockRequest.getParameter("optSexo")).thenReturn("M");
-        when(mockRequest.getParameter("txtCorreo")).thenReturn("");
+        when(mockRequest.getParameter("txtCorreo")).thenReturn("ponente@example.com");
         when(mockRequest.getParameter("optAnio")).thenReturn("1970");
         when(mockRequest.getParameter("optMes")).thenReturn("01");
         when(mockRequest.getParameter("optDia")).thenReturn("01");

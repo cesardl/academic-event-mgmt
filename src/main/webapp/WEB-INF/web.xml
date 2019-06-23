@@ -26,6 +26,10 @@
         <servlet-name>LogoutServlet</servlet-name>
         <servlet-class>Controladora.LogoutServlet</servlet-class>
     </servlet>
+    <servlet>
+        <servlet-name>FacebookCallbackServlet</servlet-name>
+        <servlet-class>Controladora.FacebookCallbackServlet</servlet-class>
+    </servlet>
 
     <servlet-mapping>
         <servlet-name>ControlPonentes</servlet-name>
@@ -42,6 +46,10 @@
     <servlet-mapping>
         <servlet-name>LogoutServlet</servlet-name>
         <url-pattern>/LogoutServlet</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>FacebookCallbackServlet</servlet-name>
+        <url-pattern>/FacebookCallbackServlet</url-pattern>
     </servlet-mapping>
 
     <session-config>

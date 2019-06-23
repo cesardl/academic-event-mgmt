@@ -35,21 +35,20 @@ public class DAGeneral {
     }
 
     protected void conectar() {
+        // Excepcion que se dispara si falla la carga del driver
         try {
             // Cargamos el driver
             Class.forName(JDBC_Driver);
             // Realizamos la conexion
             con = DriverManager.getConnection(DATABASE_URL, USERNAME, PASSWORD);
-        }
-        // Excepcion que se dispara si falla la carga del driver
-        catch (Exception e) {
+        } catch (ClassNotFoundException | SQLException e) {
             LOG.error("Hubo error al leer la Base de Datos Eventos_FISI {}", e.getMessage(), e);
             try {
                 con.close();
-            } catch (Exception ex) {
+            } catch (SQLException ex) {
                 LOG.error(ex.getMessage(), ex);
             }
-        }// Excepci�n que se dispara si falla la conexi�n
+        } // Excepci�n que se dispara si falla la conexi�n
     }
 
     public void desconectar() {

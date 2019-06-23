@@ -9,7 +9,7 @@
 
 package Logica;
 
-import Datos.DAConferenciaProgramada;
+import Datos.impl.DAConferenciaProgramada;
 
 import java.sql.ResultSet;
 

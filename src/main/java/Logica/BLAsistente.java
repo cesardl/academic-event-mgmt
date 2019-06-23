@@ -9,7 +9,7 @@
 
 package Logica;
 
-import Datos.DAasistente;
+import Datos.impl.DAasistente;
 import Entidad.Asistente;
 
 import java.sql.ResultSet;
@@ -59,11 +59,11 @@ public class BLAsistente {
         mes = Integer.parseInt(cad.substring(0, cad.indexOf("-")));
         cad = cad.substring(cad.indexOf("-") + 1, cad.length());
         dia = Integer.parseInt(cad);
-     /*if(dia>31||mes>12||anho<1930){band=2;}     
+     /*if(dia>31||mes>12||anho<1930){band=2;}
      if(mes==2&&dia>29){band=2;}
-     if(mes==2&&dia==29&&anho%4!=0){band=2;}     
+     if(mes==2&&dia==29&&anho%4!=0){band=2;}
      if(dia==31&&mes!=1||mes!=3||mes!=5||mes!=7||mes!=8||mes!=10||mes!=12)
-     {band=2;} 
+     {band=2;}
      if(band==2)
      {
       error=error+100;
@@ -83,7 +83,7 @@ public class BLAsistente {
       }
       else
       {
-       error=7; 
+       error=7;
       } */
         }
         return error;
