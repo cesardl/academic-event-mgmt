@@ -9,10 +9,12 @@
 package Controladora;
 
 import Entidad.Asistente;
+import Entidad.Tipo_Asistente;
 import Logica.BLAsistente;
 import Logica.BLConferenciaProgramada;
 
 import java.sql.ResultSet;
+import java.util.List;
 
 /**
  * @author kristina
@@ -36,11 +38,11 @@ public class Controlador {
         return blas.enviarAsistente(codigo, pass);
     }
 
-    public int registrarUsuario(Asistente A) {
-        return blas.registrarUsuario(A);
+    public int registrarUsuario(Asistente asistente) {
+        return blas.registrarUsuario(asistente);
     }
 
-    public ResultSet tipoAsistente() {
+    public List<Tipo_Asistente> tipoAsistente() {
         return blas.tipoAsistente();
     }
 

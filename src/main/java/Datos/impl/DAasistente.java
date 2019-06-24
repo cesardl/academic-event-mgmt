@@ -11,12 +11,15 @@ package Datos.impl;
 
 import Datos.DAGeneral;
 import Entidad.Asistente;
+import Entidad.Tipo_Asistente;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 import static utils.EventosFISIUtils.SQL_LOG_TEMPLATE;
 
@@ -31,61 +34,33 @@ public class DAasistente extends DAGeneral {
      * Creates a new instance of DAasistente
      */
     public DAasistente() {
-
-    }
-
-    public boolean verificarAsistente(String codAsistente, String pass) {
-        try {
-            conectar();
-            String selectStatement = "select nombres,apellido_pat from asistente where cod_asistente = ? and password=?";
-            LOG.debug(SQL_LOG_TEMPLATE, selectStatement);
-            PreparedStatement prepStmt = con.prepareStatement(selectStatement);
-            prepStmt.setString(1, codAsistente);
-            prepStmt.setString(2, pass);
-            ResultSet rs = prepStmt.executeQuery();
-
-            if (rs.next()) {
-                LOG.info("Asistente verificado '{} {}'", rs.getString(1), rs.getString(2));
-                prepStmt.close();
-                desconectar();
-                return true;
-            } else {
-                prepStmt.close();
-                desconectar();
-                return false;
-            }
-        } catch (SQLException es) {
-            LOG.error(es.getMessage(), es);
-            return false;
-        }
+        super();
     }
 
     public Asistente enviarAsistente(String codAsistente, String pass) {
-        Asistente asis;
-        try {
-            conectar();
-            String selectStatement = "select nombres,apellido_pat from asistente where cod_asistente = ? and password=?";
-            LOG.debug(SQL_LOG_TEMPLATE, selectStatement);
-            PreparedStatement prepStmt = con.prepareStatement(selectStatement);
+        String selectStatement = "select nombres, apellido_pat from asistente where cod_asistente = ? and password=?";
+        LOG.debug(SQL_LOG_TEMPLATE, selectStatement);
+
+        conectar();
+        try (PreparedStatement prepStmt = con.prepareStatement(selectStatement)) {
             prepStmt.setString(1, codAsistente);
             prepStmt.setString(2, pass);
             ResultSet rs = prepStmt.executeQuery();
 
             if (rs.next()) {
-                asis = new Asistente();
+                Asistente asis = new Asistente();
+                asis.setCod_asistente(codAsistente);
                 asis.setNombres(rs.getString(1));
                 asis.setApellido_Pat(rs.getString(2));
-                prepStmt.close();
-                desconectar();
                 return asis;
             } else {
-                prepStmt.close();
-                desconectar();
                 return null;
             }
         } catch (SQLException es) {
             LOG.error(es.getMessage(), es);
             return null;
+        } finally {
+            desconectar();
         }
     }
 
@@ -174,13 +149,21 @@ public class DAasistente extends DAGeneral {
         }
     }
 
-    public ResultSet tipoAsistente() {
+    public List<Tipo_Asistente> tipoAsistente() {
         try {
             conectar();
             String selectStatement = "select Cod_Tipo_Asis,descripcion from tipo_asistente";
             LOG.debug(SQL_LOG_TEMPLATE, selectStatement);
             PreparedStatement prepStmt = con.prepareStatement(selectStatement);
-            return prepStmt.executeQuery();
+            ResultSet resultSet = prepStmt.executeQuery();
+
+            List<Tipo_Asistente> tipoAsistentes = new ArrayList<>();
+            while (resultSet.next()) {
+                tipoAsistentes.add(new Tipo_Asistente(
+                        resultSet.getInt("Cod_Tipo_Asis"),
+                        resultSet.getString("descripcion")));
+            }
+            return tipoAsistentes;
         } catch (SQLException es) {
             LOG.error(es.getMessage(), es);
             return null;
@@ -194,12 +177,12 @@ public class DAasistente extends DAGeneral {
             LOG.debug(SQL_LOG_TEMPLATE, selectStatement);
             PreparedStatement prepStmt = con.prepareStatement(selectStatement);
             ResultSet rs = prepStmt.executeQuery();
-            String ultcod = "0";
 
             if (rs.next()) {
-                ultcod = rs.getString(1);
+                return rs.getString(1);
+            } else {
+                return null;
             }
-            return ultcod;
         } catch (SQLException es) {
             LOG.error(es.getMessage(), es);
             return null;

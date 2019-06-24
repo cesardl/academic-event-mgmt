@@ -1,15 +1,15 @@
 <%@page contentType="text/html" %>
 <%@page pageEncoding="UTF-8" %>
 <%@page import="Controladora.Controlador" %>
-<%@page import="java.sql.ResultSet" %>
-<%@page import="java.sql.SQLException" %>
+<%@page import="Entidad.Tipo_Asistente" %>
+<%@page import="java.util.List" %>
 <%--
 The taglib directive below imports the JSTL library. If you uncomment it,
 you must also add the JSTL library to the project. The Add Library... action
 on Libraries node in Projects view can be used to add the JSTL 1.1 library.
 --%>
 <%--
-<%@taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%> 
+<%@taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
 --%>
 
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
@@ -83,46 +83,38 @@ on Libraries node in Projects view can be used to add the JSTL 1.1 library.
         <br>
         <span class="Estilo2">Sexo :&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
         <select name="sexo">
-            <option value="M">M</option>
-            <option value="F">F</option>
+            <option value="M">Masculino</option>
+            <option value="F">Femenino</option>
         </select>
         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
     </p>
         <%
-try {
- Controlador cont=new Controlador();
- ResultSet rs=cont.tipoAsistente();
- if(rs==null)
- {
+ Controlador cont = new Controlador();
+ List<Tipo_Asistente> rs=cont.tipoAsistente();
+ if(rs == null) {
 %>
     <p align="left">
-<span class="Estilo2">Procedencia :&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;    
+<span class="Estilo2">Procedencia :&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
     <select name="procedencia">
     <option value="Lo que significa">lo que muestra</option>
-    </select>    
+    </select>
 </span><br>
             <%
  }
  else
- {     
+ {
 %>
     <p align="left">
-<span class="Estilo2">Procedencia :&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;    
+<span class="Estilo2">Procedencia :&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
     <select name="procedencia">
-    <% while (rs.next()) { %>
-     <option value="<%= rs.getString(1)%>"><%= rs.getString(2)%></option>
+    <% for (Tipo_Asistente ta : rs) { %>
+     <option value="<%= ta.getCodigo_Tipo()%>"><%= ta.getDescripcion()%></option>
      <%
+             }
          }
      %>
-    </select>    
+    </select>
 </span><br>
-        <%
-                }
-            } catch (SQLException e) {
-                out.print("<h2>" + e.getMessage() + "</h2>");
-            }
-        %>
-
         <br>
         <span class="Estilo2">Telefono :&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
         <input name="telefono" type="text" size="50">
@@ -150,8 +142,3 @@ try {
     </p>
 </body>
 </html>
-
-
-
-
-

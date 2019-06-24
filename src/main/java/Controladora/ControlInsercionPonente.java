@@ -57,7 +57,8 @@ public class ControlInsercionPonente extends HttpServlet {
 
         LOG.info("Preparando ponente {}", EventosFISIUtils.toString(p));
 
-        if (p.getNombres().isEmpty()) {
+        if (p.getDNI().isEmpty() || p.getNombres().isEmpty()) {
+            LOG.info("Wrong speaker, DNI and name are empty");
             response.sendRedirect("errorPonente.html");
             return;
         }
@@ -70,20 +71,20 @@ public class ControlInsercionPonente extends HttpServlet {
             String a = p.getNombres();
             do {
                 h = generador.nextInt(a.length());
-                LOG.trace("h " + h + " a " + a.length());
+                LOG.trace("h {} a {}", h, a.length());
             }
             while (a.charAt(h) == ' ');
             cod[i] = a.charAt(h);
-            LOG.trace("Cod " + cod[i]);
+            LOG.trace("Cod {}", cod[i]);
             int k;
             String b = p.getApellido_Pat();
             do {
                 k = generador.nextInt(b.length());
-                LOG.trace("k " + k + " b " + b.length());
+                LOG.trace("k {} b {}", k, b.length());
             }
             while (b.charAt(k) == ' ');
             pass[i] = b.charAt(k);
-            LOG.trace("pass " + pass[i]);
+            LOG.trace("pass {}", pass[i]);
         }
         String codigo = new String(cod);
         String password = new String(pass);

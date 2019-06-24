@@ -53,7 +53,7 @@ public class ControlPonentesTest {
         when(mockServletConfig.getServletContext()).thenReturn(mockServletContext);
         when(mockServletContext.getRequestDispatcher(anyString())).thenReturn(mockRequestDispatcher);
 
-        servletUnderTest.doPost(mockRequest, mockResponse);
+        servletUnderTest.doGet(mockRequest, mockResponse);
 
         verify(mockResponse, never()).addCookie(any());
         verify(mockResponse, never()).encodeRedirectURL(anyString());
@@ -66,12 +66,12 @@ public class ControlPonentesTest {
 
     @Test
     public void processRequestExistsPonenteTest() throws ServletException, IOException {
-        when(mockRequest.getParameter("txtCodigo")).thenReturn("Cessasee");
-        when(mockRequest.getParameter("txtPassword")).thenReturn("iazDizaD");
+        when(mockRequest.getParameter("txtCodigo")).thenReturn("raarrees");
+        when(mockRequest.getParameter("txtPassword")).thenReturn("Dziziiai");
 
         when(mockRequest.getSession(true)).thenReturn(mockHttpSession);
 
-        servletUnderTest.doPost(mockRequest, mockResponse);
+        servletUnderTest.doGet(mockRequest, mockResponse);
 
         verify(mockResponse, times(1)).addCookie(any(Cookie.class));
         verify(mockResponse, times(1)).encodeRedirectURL(anyString());

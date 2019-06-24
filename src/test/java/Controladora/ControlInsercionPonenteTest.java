@@ -13,7 +13,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 import static support.TestSupport.FAKE_URL;
 
 /**
@@ -44,9 +44,9 @@ public class ControlInsercionPonenteTest {
     }
 
     @Test
-    public void processRequestTest() throws IOException {
+    public void processRequestWrongSpeakerTest() throws IOException {
         when(mockRequest.getParameter("txtDni")).thenReturn("");
-        when(mockRequest.getParameter("txtNombres")).thenReturn("Cesar");
+        when(mockRequest.getParameter("txtNombres")).thenReturn("");
         when(mockRequest.getParameter("txtApellidoP")).thenReturn("Diaz");
         when(mockRequest.getParameter("txtApellidoM")).thenReturn("Ficticio");
         when(mockRequest.getParameter("txtDireccion")).thenReturn("");
@@ -63,5 +63,8 @@ public class ControlInsercionPonenteTest {
         when(mockRequest.getParameter("txtTelefono")).thenReturn("");
 
         servletUnderTest.doPost(mockRequest, mockResponse);
+
+        verify(mockResponse, only()).sendRedirect(anyString());
+        verify(mockResponse, times(1)).sendRedirect(anyString());
     }
 }
