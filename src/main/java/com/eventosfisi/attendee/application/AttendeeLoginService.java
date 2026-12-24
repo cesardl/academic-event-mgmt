@@ -23,7 +23,7 @@ class AttendeeLoginService implements UserDetailsService, UserDetailsPasswordSer
 
     @Override
     public UserDetails loadUserByUsername(String codeOrUsername) {
-        var account = codeOrUsername.matches("[0-9]{1,9}")
+        var account = codeOrUsername.matches("\\d{1,9}")
                 ? attendees.findAccountByCode(Integer.parseInt(codeOrUsername))
                 : attendees.findAccountByUsername(codeOrUsername);
         return account.map(found -> account(String.valueOf(found.code()), found.encodedPassword()))

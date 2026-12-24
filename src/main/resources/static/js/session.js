@@ -24,19 +24,19 @@ export function startSession(refreshView) {
         }
         announceSessionChange();
         location.replace('#/');
-        showSession();
+        void showSession();
         document.getElementById('view').focus();
     });
 
     otherTabs.addEventListener('message', () => {
-        showSession();
+        void showSession();
         // Registration does not depend on the session, and it may be showing a password for the only time.
         if (!location.hash.endsWith('/registro')) {
             refreshView();
         }
     });
     window.addEventListener('hashchange', showSession);
-    showSession();
+    void showSession();
 }
 
 /** Call it after logging in or out. */
@@ -44,7 +44,10 @@ export function announceSessionChange() {
     otherTabs.postMessage('changed');
 }
 
-/** Shows who is signed in, and only the elements whose "data-for" matches; see app.css. */
+/**
+ * Shows who is signed in, and only the elements whose "data-for" matches; see app.css. It handles its
+ * own errors, so callers need not wait for it.
+ */
 async function showSession() {
     const check = ++lastCheck;
     let role;

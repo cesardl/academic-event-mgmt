@@ -90,7 +90,9 @@ class AttendeeSessionTest {
     @ParameterizedTest
     @CsvSource({"13", "''"})
     void aUsernameCannotLookLikeACode(String username) {
-        assertThatThrownBy(() -> jdbc.sql("UPDATE attendee SET username = ?").param(username).update())
+        var update = jdbc.sql("UPDATE attendee SET username = ?").param(username);
+
+        assertThatThrownBy(update::update)
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
