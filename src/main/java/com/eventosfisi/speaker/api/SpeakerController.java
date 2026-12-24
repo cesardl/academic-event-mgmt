@@ -1,10 +1,13 @@
 package com.eventosfisi.speaker.api;
 
+import com.eventosfisi.speaker.application.InvalidFileException;
 import com.eventosfisi.speaker.application.SpeakerCredentials;
+import com.eventosfisi.speaker.application.SpeakerFileService;
 import com.eventosfisi.speaker.application.SpeakerProfile;
 import com.eventosfisi.speaker.application.SpeakerRegistration;
 import com.eventosfisi.speaker.application.SpeakerService;
 import jakarta.validation.Valid;
+import java.io.IOException;
 import java.security.Principal;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
@@ -12,10 +15,13 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 /** Login and logout are handled by Spring Security; see SecurityConfig. */
 @RestController
@@ -23,9 +29,11 @@ import org.springframework.web.bind.annotation.RestController;
 class SpeakerController {
 
     private final SpeakerService speakers;
+    private final SpeakerFileService files;
 
-    SpeakerController(SpeakerService speakers) {
+    SpeakerController(SpeakerService speakers, SpeakerFileService files) {
         this.speakers = speakers;
+        this.files = files;
     }
 
     @PostMapping
@@ -37,6 +45,17 @@ class SpeakerController {
     @GetMapping("/me")
     SpeakerProfile me(Principal speaker) {
         return speakers.profile(speaker.getName());
+    }
+
+    @PutMapping("/me/file")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void replaceFile(Principal speaker, @RequestParam MultipartFile file) throws IOException {
+        files.replaceFile(speaker.getName(), file.getOriginalFilename(), file.getBytes());
+    }
+
+    @ExceptionHandler
+    ProblemDetail invalidFile(InvalidFileException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
     }
 
     @ExceptionHandler

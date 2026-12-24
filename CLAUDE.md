@@ -34,6 +34,7 @@ There is no linter.
 - The Bootstrap version appears in both `pom.xml` and `static/index.html`; a test checks that they agree.
 - Login and logout are Spring Security filters configured in `SecurityConfig`, not controllers. `SpeakerLoginService` supplies the accounts, and re-hashes imported `{noop}` passwords on login.
 - SPA: a view is a function that fills an element, registered in `js/app.js`. All requests go through `js/api.js` (it adds the CSRF header) and forms through `js/form.js`.
+- Speaker files live outside the database, in `eventosfisi.upload-dir` (`uploads/` in development, `target/test-uploads` in tests). Never build a path from a client file name.
 - Validation messages reach users, so the locale is fixed to Spanish.
 - Speaker codes ignore case: look them up with `lower(code)`.
 

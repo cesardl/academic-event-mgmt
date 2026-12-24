@@ -2,7 +2,7 @@ import { ApiError } from './api.js';
 
 /**
  * Runs an action when the form is submitted, once at a time. The action receives the values:
- * trimmed, except passwords, and null when empty. Server messages are shown next to their field,
+ * text is trimmed, except passwords, and null when empty. Server messages are shown next to their field,
  * and the rest in the form's element with role "alert". "messages" sets that text by HTTP status.
  */
 export function onSubmit(form, messages, action) {
@@ -31,8 +31,8 @@ export function onSubmit(form, messages, action) {
 function valuesOf(form) {
     const values = {};
     for (const [name, value] of new FormData(form)) {
-        const isPassword = form.elements[name].type === 'password';
-        values[name] = (isPassword ? value : value.trim()) || null;
+        const isPlainText = typeof value === 'string' && form.elements[name].type !== 'password';
+        values[name] = (isPlainText ? value.trim() : value) || null;
     }
     return values;
 }

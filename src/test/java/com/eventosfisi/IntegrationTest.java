@@ -20,11 +20,13 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
  */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
-@SpringBootTest
+@SpringBootTest(properties = "eventosfisi.upload-dir=" + IntegrationTest.UPLOAD_DIR)
 @AutoConfigureMockMvc
 @Transactional
 @Import(IntegrationTest.PostgresConfiguration.class)
 public @interface IntegrationTest {
+
+    String UPLOAD_DIR = "target/test-uploads";
 
     @TestConfiguration(proxyBeanMethods = false)
     class PostgresConfiguration {

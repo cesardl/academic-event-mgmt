@@ -12,10 +12,10 @@ com.eventosfisi
 ├── foundation
 │   ├── security      SecurityConfig: public paths, login, logout, roles
 │   └── web           API error format
-├── speaker           done, except file upload (Phase 2)
+├── speaker           done
 │   ├── api           REST controller
-│   ├── application   registration, credential generation, account lookup for login
-│   └── infrastructure   JdbcClient repository; file storage in Phase 2
+│   ├── application   registration, credential generation, account lookup for login, file rules
+│   └── infrastructure   JdbcClient repository, file storage
 ├── attendee          Phase 3, same shape
 └── conference        Phase 4: controller, repository and one record
 ```
@@ -34,7 +34,7 @@ Features do not call each other's repositories. The conference list reads speake
 |---|---|
 | The original application moves to `legacy/`, with its own `pom.xml` | It uses `javax.servlet` and cannot compile next to Spring Boot 4. In its own folder it still builds and runs for comparison. `git mv` keeps the history. |
 | Executable JAR with embedded Tomcat | One command to run. A WAR would only help if an external server were required. |
-| Repositories are concrete classes using `JdbcClient` | Each would have a single implementation. Services receive them by constructor, so Dependency Inversion can still be introduced where a real boundary appears. File storage in Phase 2 is the first candidate. |
+| Repositories are concrete classes using `JdbcClient` | Each would have a single implementation. Services receive them by constructor, so Dependency Inversion can still be introduced where a real boundary appears. |
 | Hash routes in the SPA (`#/…`) | The server needs no fallback rule for deep links. The cost is a `#` in addresses. |
 | Bootstrap 5.3.8 as a WebJar | Version pinned in Maven, served locally, no Node tooling and no CDN. The version also appears in `index.html`; a test fails if the two differ. |
 | Health through Spring Boot Actuator | `/actuator/health` already checks the database, so there is no controller to write. |
@@ -48,7 +48,7 @@ Features do not call each other's repositories. The conference list reads speake
 - Server-side session with roles `SPEAKER` and `ATTENDEE`. No JWT.
 - Spring Security handles login and logout, so there is no controller for them.
 - Sessions end after 30 minutes without activity.
-- CSRF: the token arrives in the `XSRF-TOKEN` cookie, and `js/api.js` returns it in the `X-XSRF-TOKEN` header.
+- CSRF: the token arrives in the `XSRF-TOKEN` cookie, and `js/api.js` returns it in the `X-XSRF-TOKEN` header. Logging out deletes the cookie, so `api.js` gets a new one when it is missing.
 - Only wrong credentials answer 401. A database failure answers 500, so the two are no longer confused (R7).
 - Passwords use Spring's delegating encoder. Imported plain-text passwords are stored as `{noop}…` and re-hashed on the first successful login, so nobody loses an account.
 
@@ -60,6 +60,14 @@ Features do not call each other's repositories. The conference list reads speake
 - Any past birth date is accepted. The original list ran from 1970 to 1990 and skipped 1984.
 
 `SpeakerRegistration` is both the request body and the service input. Two identical 14-field records would add nothing; split them if they ever differ.
+
+### Speaker files
+
+- One file per speaker, up to 512 KB: PDF, PPT, PPTX, DOC or DOCX. A new upload replaces the previous file and deletes it from disk; the original left it there.
+- The type is checked by extension and by the first bytes of the content. Any ZIP file renamed to `.docx` or `.pptx` still passes, which is acceptable while the server never opens the files.
+- Files are stored in `eventosfisi.upload-dir` under generated names (S1), so speakers no longer overwrite each other's. The folder is never served over HTTP.
+- The new file is written first, then the database, then the old file is deleted. A failure can leave an unused file behind, but never a reference to a missing one.
+- As in the original, there is no download. Organizers find a file through `speaker.stored_file_name`.
 
 ## 3. What happens to the legacy components
 
@@ -86,7 +94,7 @@ Each phase is a separate reviewable change and starts with failing tests. The or
 |---|---|---|---|
 | 0. Baseline (done) | Build, schema, test setup, security defaults, SPA shell | Few: no feature is migrated | Tests pass and the page shows the service status |
 | 1. Speakers (done) | Register, log in, session, log out | Accounts that relied on case-insensitive passwords | R4, R6, S2, S3 covered by tests |
-| 2. Files | Authenticated upload | Existing files need moving to the new folder | S1, size limit and replacement covered |
+| 2. Files (done) | Authenticated upload | Existing files need moving to the new folder | S1, size limit and replacement covered |
 | 3. Attendees | Register, log in | Code generation under concurrency | R1, R2 and every legacy result code covered |
 | 4. Conferences | List for signed-in attendees | Dates and times are free text | Same rows as the legacy query |
 | 5. Clean-up | Remove `legacy/`, review names and docs | Losing the reference too early | All six capabilities checked end to end |
@@ -97,7 +105,6 @@ The assumption is what will be built unless you say otherwise.
 
 | Topic | Assumption | Needed by |
 |---|---|---|
-| Accepted upload types: the original took any file | Needs your list; suggested: PDF, PPT/PPTX, DOC/DOCX | Phase 2 |
 | Attendee email saved without `@` | New registrations store a valid address; old rows are left alone | Phase 3 |
 | Real data to import from MySQL | None known; steps are in [database.md](database.md) | Before go-live |
 | Payment accounts: in the schema, never used | Table kept, no code | Phase 5 |
@@ -111,8 +118,9 @@ The assumption is what will be built unless you say otherwise.
 | `GET /`, `/css/**`, `/js/**`, `/webjars/**` | Public | The SPA |
 | `POST /api/speakers` | Public | Register. JSON body; 201 with `code` and `password`, 400 with `errors` per field, 409 if the DNI exists |
 | `POST /api/speakers/login` | Public | Form fields `username` (the code) and `password`; 204 or 401 |
-| `GET /api/speakers/me` | Speaker | `code`, `firstNames`, `paternalSurname` |
+| `GET /api/speakers/me` | Speaker | `code`, `firstNames`, `paternalSurname`, `fileName` |
+| `PUT /api/speakers/me/file` | Speaker | Multipart part `file`; 204, 400 with the reason in `detail`, or 413 above 1 MB |
 | `POST /api/logout` | Public | 204, also without a session |
 | Anything else | 401 without a session | |
 
-Every `POST` needs the CSRF header, or answers 403. Errors with a body use problem details (RFC 9457).
+Every `POST` and `PUT` needs the CSRF header, or answers 403. Errors with a body use problem details (RFC 9457).

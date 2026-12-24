@@ -57,8 +57,17 @@ public class SpeakerRepository {
     }
 
     public SpeakerProfile profile(String code) {
-        return jdbc.sql("SELECT code, first_names, paternal_surname FROM speaker WHERE code = ?")
+        return jdbc.sql("SELECT code, first_names, paternal_surname, file_name FROM speaker WHERE code = ?")
                 .param(code).query(SpeakerProfile.class).single();
+    }
+
+    /** Returns the stored name of the file that was replaced, if there was one. */
+    public Optional<String> replaceFile(String code, String fileName, String storedFileName) {
+        return jdbc.sql("""
+                UPDATE speaker SET file_name = ?, stored_file_name = ? WHERE code = ?
+                RETURNING old.stored_file_name
+                """)
+                .params(fileName, storedFileName, code).query(String.class).optional();
     }
 
     public record Account(String code, String encodedPassword) {

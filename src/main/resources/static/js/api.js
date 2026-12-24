@@ -19,12 +19,12 @@ export async function isServiceUp() {
 
 /** Returns the new speaker's code and password. */
 export async function registerSpeaker(registration) {
-    const response = await post('/api/speakers', JSON.stringify(registration), 'application/json');
+    const response = await send('POST', '/api/speakers', JSON.stringify(registration), 'application/json');
     return response.json();
 }
 
 export function logInSpeaker(code, password) {
-    return post('/api/speakers/login', new URLSearchParams({ username: code, password }));
+    return send('POST', '/api/speakers/login', new URLSearchParams({ username: code, password }));
 }
 
 export async function currentSpeaker() {
@@ -33,15 +33,26 @@ export async function currentSpeaker() {
 }
 
 export function logOut() {
-    return post('/api/logout');
+    return send('POST', '/api/logout');
 }
 
-function post(path, body, contentType) {
+/** Replaces the speaker's previous file. */
+export function uploadSpeakerFile(file) {
+    const body = new FormData();
+    body.append('file', file);
+    return send('PUT', '/api/speakers/me/file', body);
+}
+
+async function send(method, path, body, contentType) {
+    if (!csrfToken()) {
+        // Logging out deletes the token, and any page brings a new one.
+        await fetch('/');
+    }
     const headers = { 'X-XSRF-TOKEN': csrfToken() };
     if (contentType) {
         headers['Content-Type'] = contentType;
     }
-    return request(path, { method: 'POST', headers, body });
+    return request(path, { method, headers, body });
 }
 
 async function request(path, options) {
