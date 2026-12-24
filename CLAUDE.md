@@ -32,6 +32,9 @@ There is no linter.
 - `SecurityConfig` denies every path it does not list, so new public endpoints and static folders must be added there.
 - No Node tooling. The CSP blocks inline scripts and styles, and views must insert data with `textContent`.
 - The Bootstrap version appears in both `pom.xml` and `static/index.html`; a test checks that they agree.
+- Login and logout are Spring Security filters configured in `SecurityConfig`, not controllers. `SpeakerLoginService` supplies the accounts, and re-hashes imported `{noop}` passwords on login.
+- SPA: a view is a function that fills an element, registered in `js/app.js`. All requests go through `js/api.js` (it adds the CSRF header) and forms through `js/form.js`.
+- Validation messages reach users, so the locale is fixed to Spanish.
 - Speaker codes ignore case: look them up with `lower(code)`.
 
 # Legacy application

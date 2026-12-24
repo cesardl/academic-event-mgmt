@@ -9,6 +9,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.eventosfisi.IntegrationTest;
+import jakarta.servlet.DispatcherType;
+import jakarta.servlet.RequestDispatcher;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
@@ -71,5 +73,25 @@ class WebFoundationTest {
     @Test
     void writesWithoutACsrfTokenAreRejected() throws Exception {
         mvc.perform(post("/actuator/health")).andExpect(status().isForbidden());
+    }
+
+    /** The exchange used by js/api.js: the token arrives in a cookie and returns in a header. */
+    @Test
+    void homePageProvidesTheCsrfToken() throws Exception {
+        var token = mvc.perform(get("/")).andReturn().getResponse().getCookie("XSRF-TOKEN");
+
+        assertThat(token).isNotNull();
+        mvc.perform(post("/api/logout").cookie(token).header("X-XSRF-TOKEN", token.getValue()))
+                .andExpect(status().isNoContent());
+    }
+
+    /** Otherwise every server error would reach anonymous users as a 401. */
+    @Test
+    void errorPagesAreNotHiddenBehindTheLogin() throws Exception {
+        mvc.perform(get("/error").with(request -> {
+            request.setDispatcherType(DispatcherType.ERROR);
+            request.setAttribute(RequestDispatcher.ERROR_STATUS_CODE, 500);
+            return request;
+        })).andExpect(status().isInternalServerError());
     }
 }

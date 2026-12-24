@@ -2,7 +2,12 @@
     background-color: #7a1f2b;
 }
 
+.narrow {
+    max-width: 24rem;
+}
+
 /* Focused by the router so that screen readers announce the new view. */
-#view:focus {
+#view:focus,
+#view h1:focus {
     outline: none;
 }

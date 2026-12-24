@@ -10,12 +10,12 @@ One Spring Boot application, one PostgreSQL database, packages by feature. Packa
 com.eventosfisi
 ├── EventosFisiApplication
 ├── foundation
-│   ├── security      SecurityConfig (Phase 0); login and roles (Phase 1)
-│   └── web           API error format (Phase 1, with the first endpoint that can fail)
-├── speaker           Phases 1 and 2
-│   ├── api           REST controllers, request and response records
-│   ├── application   registration, credential generation, file upload
-│   └── infrastructure   JdbcClient repository, file storage
+│   ├── security      SecurityConfig: public paths, login, logout, roles
+│   └── web           API error format
+├── speaker           done, except file upload (Phase 2)
+│   ├── api           REST controller
+│   ├── application   registration, credential generation, account lookup for login
+│   └── infrastructure   JdbcClient repository; file storage in Phase 2
 ├── attendee          Phase 3, same shape
 └── conference        Phase 4: controller, repository and one record
 ```
@@ -43,11 +43,23 @@ Features do not call each other's repositories. The conference list reads speake
 | Database credentials are not in the application | In development they come from `compose.yaml`; elsewhere from environment variables. The JAR has no default password (D2). |
 | Code and identifiers in English, screens in Spanish | The users are the same. Seeded attendee types keep their Spanish text for the same reason. |
 
-### Security model (Phase 1 onwards)
+### Security model
 
 - Server-side session with roles `SPEAKER` and `ATTENDEE`. No JWT.
-- CSRF protection is already active. The SPA token exchange arrives with the first `POST`.
+- Spring Security handles login and logout, so there is no controller for them.
+- Sessions end after 30 minutes without activity.
+- CSRF: the token arrives in the `XSRF-TOKEN` cookie, and `js/api.js` returns it in the `X-XSRF-TOKEN` header.
+- Only wrong credentials answer 401. A database failure answers 500, so the two are no longer confused (R7).
 - Passwords use Spring's delegating encoder. Imported plain-text passwords are stored as `{noop}…` and re-hashed on the first successful login, so nobody loses an account.
+
+### Speaker rules
+
+- The code is 8 random letters taken from the first names, as in the original. If that name has no free codes left, it becomes random text. It is unique and accepted in any case.
+- The password is 8 random characters, no longer taken from the surname (S2). It is shown once, and its case matters.
+- DNI, first names, paternal surname, birth date and sex are required. The original crashed without a surname.
+- Any past birth date is accepted. The original list ran from 1970 to 1990 and skipped 1984.
+
+`SpeakerRegistration` is both the request body and the service input. Two identical 14-field records would add nothing; split them if they ever differ.
 
 ## 3. What happens to the legacy components
 
@@ -72,8 +84,8 @@ Each phase is a separate reviewable change and starts with failing tests. The or
 
 | Phase | Delivers | Main risks | Done when |
 |---|---|---|---|
-| 0. Baseline | Build, schema, test setup, security defaults, SPA shell | Few: no feature is migrated | Tests pass and the page shows the service status |
-| 1. Speakers | Register, log in, session, log out | Accounts that relied on case-insensitive passwords | R4, R6, S2, S3 covered by tests |
+| 0. Baseline (done) | Build, schema, test setup, security defaults, SPA shell | Few: no feature is migrated | Tests pass and the page shows the service status |
+| 1. Speakers (done) | Register, log in, session, log out | Accounts that relied on case-insensitive passwords | R4, R6, S2, S3 covered by tests |
 | 2. Files | Authenticated upload | Existing files need moving to the new folder | S1, size limit and replacement covered |
 | 3. Attendees | Register, log in | Code generation under concurrency | R1, R2 and every legacy result code covered |
 | 4. Conferences | List for signed-in attendees | Dates and times are free text | Same rows as the legacy query |
@@ -85,8 +97,6 @@ The assumption is what will be built unless you say otherwise.
 
 | Topic | Assumption | Needed by |
 |---|---|---|
-| Session length: the code says 2 minutes, its comment says 30 | 30 minutes | Phase 1 |
-| Password case: the original ignored it | Case matters for passwords, not for speaker codes. Hashing makes ignoring it impractical | Phase 1 |
 | Accepted upload types: the original took any file | Needs your list; suggested: PDF, PPT/PPTX, DOC/DOCX | Phase 2 |
 | Attendee email saved without `@` | New registrations store a valid address; old rows are left alone | Phase 3 |
 | Real data to import from MySQL | None known; steps are in [database.md](database.md) | Before go-live |
@@ -99,4 +109,10 @@ The assumption is what will be built unless you say otherwise.
 |---|---|---|
 | `GET /actuator/health` | Public | `{"status":"UP"}`; status 503 when the database is unreachable |
 | `GET /`, `/css/**`, `/js/**`, `/webjars/**` | Public | The SPA |
+| `POST /api/speakers` | Public | Register. JSON body; 201 with `code` and `password`, 400 with `errors` per field, 409 if the DNI exists |
+| `POST /api/speakers/login` | Public | Form fields `username` (the code) and `password`; 204 or 401 |
+| `GET /api/speakers/me` | Speaker | `code`, `firstNames`, `paternalSurname` |
+| `POST /api/logout` | Public | 204, also without a session |
 | Anything else | 401 without a session | |
+
+Every `POST` needs the CSRF header, or answers 403. Errors with a body use problem details (RFC 9457).
