@@ -17,6 +17,12 @@ export async function isServiceUp() {
     }
 }
 
+/** Returns "SPEAKER", "ATTENDEE", or null when nobody is signed in. */
+export async function currentRole() {
+    const response = await request('/api/session');
+    return (await response.json()).role;
+}
+
 /** Returns the new speaker's code and password. */
 export async function registerSpeaker(registration) {
     const response = await send('POST', '/api/speakers', JSON.stringify(registration), 'application/json');

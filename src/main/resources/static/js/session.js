@@ -1,20 +1,75 @@
-import { logOut } from './api.js';
+import { currentAttendee, currentRole, currentSpeaker, logOut } from './api.js';
+
+/** What depends on the kind of user. The keys are the roles that the server uses. */
+const AREAS = {
+    SPEAKER: { title: 'Ponente', panelRoute: '/ponentes/panel', loadUser: currentSpeaker },
+    ATTENDEE: { title: 'Asistente', panelRoute: '/asistentes/panel', loadUser: currentAttendee },
+};
+
+// All tabs share the session, so a change in one of them concerns the rest.
+const otherTabs = new BroadcastChannel('session');
+
+let lastCheck = 0;
+
+/** Keeps the page in line with the session. "refreshView" shows the current view again. */
+export function startSession(refreshView) {
+    const error = document.getElementById('session-error');
+    document.getElementById('log-out').addEventListener('click', async () => {
+        error.textContent = '';
+        try {
+            await logOut();
+        } catch {
+            error.textContent = 'No se pudo cerrar la sesión. Inténtelo nuevamente.';
+            return;
+        }
+        announceSessionChange();
+        location.replace('#/');
+        showSession();
+        document.getElementById('view').focus();
+    });
+
+    otherTabs.addEventListener('message', () => {
+        showSession();
+        // Registration does not depend on the session, and it may be showing a password for the only time.
+        if (!location.hash.endsWith('/registro')) {
+            refreshView();
+        }
+    });
+    window.addEventListener('hashchange', showSession);
+    showSession();
+}
+
+/** Call it after logging in or out. */
+export function announceSessionChange() {
+    otherTabs.postMessage('changed');
+}
+
+/** Shows who is signed in, and only the elements whose "data-for" matches; see app.css. */
+async function showSession() {
+    const check = ++lastCheck;
+    let role;
+    let user;
+    try {
+        role = await currentRole();
+        user = role && await AREAS[role].loadUser();
+    } catch {
+        return; // The view reports its own errors.
+    }
+    if (check === lastCheck) {
+        document.body.dataset.session = role ?? 'NONE';
+        document.getElementById('user').textContent =
+            user ? `${AREAS[role].title}: ${user.firstNames ?? ''} ${user.paternalSurname ?? ''}` : '';
+    }
+}
+
+/** Returns the route for the signed-in user, or null when nobody is. */
+export async function currentPanelRoute() {
+    return AREAS[await currentRole()]?.panelRoute ?? null;
+}
 
 /** True when the user must log in: no session, or one of the other kind of user. */
 export function needsLogin(error) {
     return error.status === 401 || error.status === 403;
-}
-
-export const SESSION = { NONE: 'none', OWN: 'own', OTHER: 'other' };
-
-/** Tells whether the browser has a session of the kind that "load" reads, of the other kind, or none. */
-export async function sessionFor(load) {
-    try {
-        await load();
-        return SESSION.OWN;
-    } catch (error) {
-        return error.status === 403 ? SESSION.OTHER : SESSION.NONE;
-    }
 }
 
 /** Replaces this entry in the history, so that "back" does not return here. */
@@ -34,21 +89,4 @@ export async function loadUser(content, load, loginRoute) {
         }
         return null;
     }
-}
-
-/** Adds a button that ends the session and then calls "onLoggedOut". */
-export function addLogOut(content, onLoggedOut) {
-    content.insertAdjacentHTML('beforeend', `
-        <button id="log-out" type="button" class="btn btn-outline-secondary">Cerrar sesión</button>
-        <p id="log-out-error" role="alert" class="text-danger mt-2"></p>`);
-    content.querySelector('#log-out').addEventListener('click', async () => {
-        try {
-            await logOut();
-        } catch {
-            content.querySelector('#log-out-error').textContent =
-                'No se pudo cerrar la sesión. Inténtelo nuevamente.';
-            return;
-        }
-        onLoggedOut();
-    });
 }

@@ -10,7 +10,7 @@ One Spring Boot application, one PostgreSQL database, packages by feature. Packa
 com.eventosfisi
 ├── EventosFisiApplication
 ├── foundation
-│   ├── security      SecurityConfig: public paths, login, logout, roles
+│   ├── security      SecurityConfig: public paths, login, logout, roles; current session
 │   └── web           API error format
 ├── speaker           done
 │   ├── api           REST controller
@@ -49,6 +49,8 @@ Features do not call each other's repositories. The conference list reads speake
 
 - Server-side session with roles `SPEAKER` and `ATTENDEE`. No JWT.
 - Speakers and attendees are separate accounts, so each has its own login address and filter chain. One browser session holds one of them at a time, and a login is refused until that session ends.
+- All tabs of a browser share the session, so logging out in one ends it in all, and the others update themselves (`js/session.js`). Different browsers have independent sessions, also for the same account.
+- The pages show each kind of user only their own options, and both logins to anonymous visitors. That is presentation: `SecurityConfig` decides who can call each endpoint.
 - Spring Security handles login and logout, so there is no controller for them.
 - Sessions end after 30 minutes without activity.
 - CSRF: the token arrives in the `XSRF-TOKEN` cookie, and `js/api.js` returns it in the `X-XSRF-TOKEN` header. Logging out deletes the cookie, so `api.js` gets a new one when it is missing.
@@ -144,6 +146,7 @@ Each phase is a separate reviewable change and starts with failing tests. The or
 |---|---|---|
 | `GET /actuator/health` | Public | `{"status":"UP"}`; status 503 when the database is unreachable |
 | `GET /`, `/css/**`, `/js/**`, `/webjars/**` | Public | The SPA |
+| `GET /api/session` | Public | `role`: `SPEAKER`, `ATTENDEE` or null |
 | `POST /api/speakers` | Public | Register. JSON body; 201 with `code` and `password`, 400 with `errors` per field, 409 if the DNI exists |
 | `POST /api/speakers/login` | Public | Form fields `username` (the code) and `password`; 204, 401, or 409 if the browser already has a session of either kind |
 | `GET /api/speakers/me` | Speaker | `code`, `firstNames`, `paternalSurname`, `fileName` |

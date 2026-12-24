@@ -1,6 +1,6 @@
 import { ApiError, currentSpeaker, downloadSpeakerFile, uploadSpeakerFile } from '../../api.js';
 import { onSubmit } from '../../form.js';
-import { addLogOut, goToLogin, loadUser, needsLogin } from '../../session.js';
+import { goToLogin, loadUser, needsLogin } from '../../session.js';
 
 const LOGIN = '/ponentes/ingreso';
 
@@ -35,7 +35,6 @@ export async function speakerPanelView(content) {
         `${speaker.code}: ${speaker.firstNames} ${speaker.paternalSurname ?? ''}`;
 
     enableFile(content, speaker.fileName);
-    addLogOut(content, () => goToLogin(LOGIN));
 }
 
 function enableFile(content, currentName) {

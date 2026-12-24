@@ -1,33 +1,21 @@
 import { onSubmit } from '../form.js';
-import { SESSION, addLogOut, sessionFor } from '../session.js';
+import { announceSessionChange, currentPanelRoute } from '../session.js';
 
 /**
- * Creates the login view for one kind of user. "currentUser" loads the signed-in user of that kind.
- * All texts are fixed, never user data.
+ * Creates the login view for one kind of user. Someone who is already signed in, as either kind, goes
+ * to their own panel instead. All texts are fixed, never user data.
  */
-export function loginView({ title, logIn, currentUser, panelRoute, registerRoute }) {
+export function loginView({ title, logIn, panelRoute, registerRoute }) {
     async function view(content) {
-        const session = await sessionFor(currentUser);
+        const currentPanel = await currentPanelRoute().catch(() => null);
         if (!content.isConnected) {
             return; // The user went to another page in the meantime.
         }
-        if (session === SESSION.OWN) {
-            location.replace(`#${panelRoute}`);
-        } else if (session === SESSION.OTHER) {
-            showActiveSession(content);
+        if (currentPanel) {
+            location.replace(`#${currentPanel}`);
         } else {
             showForm(content);
         }
-    }
-
-    function showActiveSession(content) {
-        content.innerHTML = `
-            <h1>${title}</h1>
-            <p class="alert alert-warning">Ya hay una sesión iniciada en este navegador. Ciérrela para ingresar aquí.</p>`;
-        addLogOut(content, async () => {
-            await view(content);
-            content.querySelector('#code')?.focus();
-        });
     }
 
     function showForm(content) {
@@ -55,13 +43,13 @@ export function loginView({ title, logIn, currentUser, panelRoute, registerRoute
                 await logIn(code, password);
             } catch (error) {
                 if (error.status === 409) {
-                    // Someone logged in from another tab after this form was shown.
-                    showActiveSession(content);
-                    content.querySelector('#log-out').focus();
+                    // This browser has a session that the page did not know about.
+                    await view(content);
                     return;
                 }
                 throw error;
             }
+            announceSessionChange();
             location.hash = panelRoute;
         });
     }

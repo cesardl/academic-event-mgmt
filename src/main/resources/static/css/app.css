@@ -2,6 +2,20 @@
     background-color: #7a1f2b;
 }
 
+/* Bootstrap keeps this header on one line, which is too narrow on a phone for the signed-in user. */
+.app-header .container {
+    flex-wrap: wrap;
+}
+
+/* session.js writes the role of the signed-in user, or NONE, in the "data-session" of the body. It is
+   missing until the server answers, so nothing appears that is about to be hidden. */
+body:not([data-session="NONE"]) [data-for="NONE"],
+body:not([data-session="SPEAKER"]) [data-for="SPEAKER"],
+body:not([data-session="ATTENDEE"]) [data-for="ATTENDEE"],
+body:not([data-session="SPEAKER"], [data-session="ATTENDEE"]) [data-for="USER"] {
+    display: none !important;
+}
+
 .narrow {
     max-width: 24rem;
 }
