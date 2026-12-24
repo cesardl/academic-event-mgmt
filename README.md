@@ -15,13 +15,16 @@ Java 21, Maven and Docker.
 ```bash
 git clone https://github.com/cesardl/academic-event-mgmt.git
 cd academic-event-mgmt
-docker compose up -d --wait   # PostgreSQL
+cp .env.example .env          # local settings
+docker compose up -d --wait   # PostgreSQL and the file server
 mvn spring-boot:run           # http://localhost:8080
 ```
 
+`compose.yaml` defines both containers. They are independent of the application: they keep running when it stops, and start again with Docker.
+
 ### Development database
 
-`compose.yaml` defines one PostgreSQL 18 container, `eventos-fisi-postgres`. It is independent of the application: it keeps running when the application stops, and starts again with Docker. `mvn spring-boot:run` finds it without any settings, and starts it if it is stopped. For an IDE or another client:
+PostgreSQL 18, in the container `eventos-fisi-postgres`. `mvn spring-boot:run` finds it without any settings. For an IDE or another client:
 
 | | |
 |---|---|
@@ -31,8 +34,8 @@ mvn spring-boot:run           # http://localhost:8080
 
 ```bash
 docker exec -it eventos-fisi-postgres psql -U eventos_fisi   # SQL console
-docker compose stop                                          # stop it, keeping the data
-docker compose down -v                                       # delete it with all its data
+docker compose stop                                          # stop both containers, keeping the data
+docker compose down -v                                       # delete both with all their data
 ```
 
 The application creates and updates the tables when it starts. They are empty except for the attendee types. To add fictitious speakers, attendees and conferences, start the application once and run `db/sample-data.sql`, from your database client or with:
@@ -42,6 +45,14 @@ docker exec -i eventos-fisi-postgres psql -U eventos_fisi -1 -v ON_ERROR_STOP=1 
 ```
 
 The accounts and their password are in that file. It is for local databases only.
+
+### File server
+
+An SFTP server ([atmoz/sftp](https://github.com/atmoz/sftp)), in the container `eventos-fisi-sftp`. The user, password and port come from `.env`. Files are kept in the volume `speaker-files`, so they survive if the container is deleted and created again. Other containers reach it as `sftp:22`; port 2222 only accepts connections from your own computer.
+
+```bash
+docker exec eventos-fisi-sftp ls -l /home/eventos_fisi/files   # list the files
+```
 
 ## Test and package
 

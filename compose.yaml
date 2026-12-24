@@ -1,5 +1,6 @@
-# Local development database, independent of the application: it keeps running when the application
-# stops, and starts again with Docker. The credentials are for this container only.
+# Local development services, independent of the application: they keep running when it stops, and
+# start again with Docker. Copy .env.example to .env first. The database credentials are for this
+# container only.
 services:
   postgres:
     image: postgres:18.7
@@ -19,5 +20,30 @@ services:
       interval: 5s
       retries: 10
 
+  # Speaker files. Containers reach it as sftp:22; the port is only for an application that runs on
+  # this computer, outside Docker.
+  sftp:
+    # The image has no version tags. This is "alpine" as of 2026-12-23.
+    image: atmoz/sftp:alpine@sha256:cf3fbb95fb4577657af5962164a3dc020df68d56ad416014f5b9fafdec62dbb3
+    container_name: eventos-fisi-sftp
+    restart: unless-stopped
+    # The image writes the password to its standard output. The server's own log uses the other one.
+    entrypoint: ["/bin/bash", "-c", "exec /entrypoint > /dev/null"]
+    environment:
+      # user:password:uid:gid:folder
+      SFTP_USERS: "${SFTP_USERNAME:?copy .env.example to .env}:${SFTP_PASSWORD:?copy .env.example to .env}:1001:100:files"
+    ports:
+      - "127.0.0.1:${SFTP_PORT:-2222}:22"
+    volumes:
+      # The parent of "files": the image only sets the owner of folders that it creates itself.
+      - speaker-files:/home/${SFTP_USERNAME}
+    healthcheck:
+      test: nc -z 127.0.0.1 22
+      # Each check adds a line to the server's log, so check often only while it starts.
+      interval: 1m
+      start_period: 1m
+      start_interval: 1s
+
 volumes:
   postgres-data:
+  speaker-files:
