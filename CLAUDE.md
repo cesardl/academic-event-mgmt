@@ -33,7 +33,7 @@ Sonar settings are properties in `pom.xml`. `sonar.sources` is set there because
 
 - TDD: write the failing test first. Integration tests use `@IntegrationTest` (whole application, real PostgreSQL, rolled back after each test). No H2.
 - Code, comments, database names and docs in English; text shown to users in Spanish.
-- SQL through `JdbcClient`, no JPA. Schema changes go in a new Flyway migration.
+- SQL through `JdbcClient`, no JPA. Schema changes go in a new Flyway migration. `db/sample-data.sql` is development data loaded by hand, never a migration; `SampleDataTest` checks that it still fits the schema.
 - `SecurityConfig` denies every path it does not list, so new public endpoints and static folders must be added there.
 - No Node tooling. The CSP blocks inline scripts and styles, and views must insert data with `textContent`.
 - The Bootstrap version appears in both `pom.xml` and `static/index.html`; a test checks that they agree.
@@ -46,4 +46,4 @@ Sonar settings are properties in `pom.xml`. `sonar.sources` is set there because
 
 ## The original application
 
-Servlet/JSP and MySQL, removed after its replacement was checked. Read it in the Git history: `git ls-tree -r --name-only 8361bb1`, then `git show 8361bb1:<path>`. Only the schema remains, in `db/`. It is a reconstruction from the queries, not an authority, and it starts with `DROP SCHEMA`.
+Servlet/JSP and MySQL, removed after its replacement was checked. Read it in the Git history: `git ls-tree -r --name-only 8361bb1`, then `git show 8361bb1:<path>`. Only the MySQL schema remains, `db/eventos_fisi_schema.sql`. It is a reconstruction from the queries, not an authority, and it starts with `DROP SCHEMA`.

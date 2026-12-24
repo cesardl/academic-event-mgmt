@@ -1,6 +1,6 @@
 # Database
 
-PostgreSQL 18. The schema is managed by Flyway in `src/main/resources/db/migration`. The recovered MySQL schema stays in `db/` as the reference; it starts with `DROP SCHEMA`, so never run it against data you want to keep.
+PostgreSQL 18. The schema is managed by Flyway in `src/main/resources/db/migration`. The recovered MySQL schema stays as the reference in `db/eventos_fisi_schema.sql`; it starts with `DROP SCHEMA`, so never run it against data you want to keep.
 
 Never edit a migration that has been applied. Add a new one.
 
@@ -29,7 +29,7 @@ The three foreign keys and all unique columns are kept.
 | `sex` accepts only `M` or `F` | The only values either form can send |
 | `attendee_type.id` is not generated, and `description` is required | Fixed reference data; existing rows refer to these numbers |
 | `speaker.stored_file_name` added (V2) | `file_name` held a server path. It now holds the name the speaker chose, and the new column the generated name on disk |
-| Demo attendee and speaker not loaded | Tests create their own rows. In `db/`, both now hold fictitious data (S6) |
+| Demo attendee and speaker not loaded | Migrations also run on servers. `db/sample-data.sql` has fictitious data for development, loaded by hand (S6) |
 
 Unchanged on purpose: `start_time`, `end_time` and `day` stay as text. No original data survives to show their format, so choosing a time type would be a guess.
 

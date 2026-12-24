@@ -4,7 +4,7 @@
 
 Academic event management. A 2006 university project that I found in my files and decided to bring back to life, now rebuilt with Spring Boot, PostgreSQL and plain JavaScript.
 
-**What it does:** speakers can register, log in and upload their file, and attendees can register, log in and see the conference list. This is everything that worked in the original application, whose source is in the Git history (commit `8361bb1` and earlier). Its database schema is in `db/`.
+**What it does:** speakers can register, log in and upload their file, and attendees can register, log in and see the conference list. This is everything that worked in the original application, whose source is in the Git history (commit `8361bb1` and earlier). Its database schema is `db/eventos_fisi_schema.sql`.
 
 ## Requirements
 
@@ -35,7 +35,13 @@ docker compose stop                                          # stop it, keeping 
 docker compose down -v                                       # delete it with all its data
 ```
 
-The application creates and updates the tables when it starts.
+The application creates and updates the tables when it starts. They are empty except for the attendee types. To add fictitious speakers, attendees and conferences, start the application once and run `db/sample-data.sql`, from your database client or with:
+
+```bash
+docker exec -i eventos-fisi-postgres psql -U eventos_fisi -1 -v ON_ERROR_STOP=1 < db/sample-data.sql
+```
+
+The accounts and their password are in that file. It is for local databases only.
 
 ## Test and package
 
