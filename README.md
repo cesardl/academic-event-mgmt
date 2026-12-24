@@ -4,7 +4,7 @@
 
 Academic event management. A 2006 university project that I found in my files and decided to bring back to life, now rebuilt with Spring Boot, PostgreSQL and plain JavaScript.
 
-**What it does:** speakers can register, log in and upload their file, and attendees can register, log in and see the conference list. This is everything that worked in the original application, whose source is in the Git history (commit `8361bb1` and earlier). Its database schema is `db/eventos_fisi_schema.sql`.
+**What it does:** speakers can register, log in, and upload and download their file, and attendees can register, log in and see the conference list. This covers everything that worked in the original application, whose source is in the Git history (commit `8361bb1` and earlier). Its database schema is `db/eventos_fisi_schema.sql`.
 
 ## Requirements
 
@@ -57,20 +57,21 @@ docker exec eventos-fisi-sftp ls -l /home/eventos_fisi/files   # list the files
 ## Test and package
 
 ```bash
-mvn test      # uses its own temporary PostgreSQL container
+mvn test      # uses its own temporary PostgreSQL and SFTP containers
 mvn verify    # also builds target/eventos-fisi.jar and the coverage report in target/site/jacoco
 ```
 
-The packaged application (`java -jar target/eventos-fisi.jar`) does not read `compose.yaml`. It takes its settings from the environment:
+The packaged application (`java -jar target/eventos-fisi.jar`) does not read `compose.yaml`. It takes its settings from environment variables:
 
 | Variable | Example |
 |---|---|
 | `SPRING_DATASOURCE_URL` | `jdbc:postgresql://localhost:5432/eventos_fisi` |
 | `SPRING_DATASOURCE_USERNAME` | `eventos_fisi` |
 | `SPRING_DATASOURCE_PASSWORD` | |
-| `EVENTOSFISI_UPLOAD_DIR` | `/var/lib/eventos-fisi/uploads` (default: `uploads` in the working directory) |
+| `SFTP_HOST`, `SFTP_PORT` | `sftp`, `22` (default: `localhost`, `2222`) |
+| `SFTP_USERNAME`, `SFTP_PASSWORD` | |
 
-Back up the upload folder together with the database.
+Speaker files go to the folder `files` of that SFTP server, never to the disk of the application. Back them up together with the database.
 
 ## Code analysis
 

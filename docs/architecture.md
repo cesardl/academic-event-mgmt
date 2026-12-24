@@ -15,7 +15,7 @@ com.eventosfisi
 ├── speaker           done
 │   ├── api           REST controller
 │   ├── application   registration, credential generation, account lookup for login, file rules
-│   └── infrastructure   JdbcClient repository, file storage
+│   └── infrastructure   JdbcClient repository, SFTP file storage
 ├── attendee          done, same shape
 └── conference        done: controller, repository and one record
 ```
@@ -35,6 +35,8 @@ Features do not call each other's repositories. The conference list reads speake
 | The original application is removed | All six capabilities were checked in the new one first. Its source stays in the Git history: commit `8361bb1` and earlier. Its MySQL schema stays in `db/`. |
 | Executable JAR with embedded Tomcat | One command to run. A WAR would only help if an external server were required. |
 | Repositories are concrete classes using `JdbcClient` | Each would have a single implementation. Services receive them by constructor, so Dependency Inversion can still be introduced where a real boundary appears. |
+| Speaker files behind the interface `SpeakerFileStorage` | Here there is a real boundary: another server and a client library. The speaker rules own the interface, and only `SftpSpeakerFileStorage` knows about SFTP. |
+| JSch as the SFTP client | One JAR without dependencies. Spring Integration would bring a messaging framework for three operations. |
 | Hash routes in the SPA (`#/…`) | The server needs no fallback rule for deep links. The cost is a `#` in addresses. |
 | Bootstrap 5.3.8 as a WebJar | Version pinned in Maven, served locally, no Node tooling and no CDN. The version also appears in `index.html`; a test fails if the two differ. |
 | Health through Spring Boot Actuator | `/actuator/health` already checks the database, so there is no controller to write. |
@@ -64,11 +66,15 @@ Features do not call each other's repositories. The conference list reads speake
 
 ### Speaker files
 
-- One file per speaker, up to 512 KB: PDF, PPT, PPTX, DOC or DOCX. A new upload replaces the previous file and deletes it from disk; the original left it there.
+- One file per speaker, up to 512 KB: PDF, PPT, PPTX, DOC or DOCX. A new upload replaces the previous file and deletes it; the original left it on disk.
 - The type is checked by extension and by the first bytes of the content. Any ZIP file renamed to `.docx` or `.pptx` still passes, which is acceptable while the server never opens the files.
-- Files are stored in `eventosfisi.upload-dir` under generated names (S1), so speakers no longer overwrite each other's. The folder is never served over HTTP.
+- Files are stored on an SFTP server, in its own container and volume, under generated names (S1), so speakers no longer overwrite each other's. Nothing is kept on the disk of the application.
+- A speaker downloads their own file through the application, always as an attachment. The original had no download.
+- When the SFTP server fails, the answer is 503 after at most 5 seconds without a connection, and the previous file stays.
+- Each operation opens its own connection. Use a pool if uploads become frequent.
+- The application does not check the key of the SFTP server. That is acceptable on `localhost` or a private Docker network, and must change before using a server across any other network.
 - The new file is written first, then the database, then the old file is deleted. A failure can leave an unused file behind, but never a reference to a missing one.
-- As in the original, there is no download. Organizers find a file through `speaker.stored_file_name`.
+- Organizers find a file through `speaker.stored_file_name`.
 
 ### Attendee rules
 
@@ -142,6 +148,7 @@ Each phase is a separate reviewable change and starts with failing tests. The or
 | `POST /api/speakers/login` | Public | Form fields `username` (the code) and `password`; 204, 401, or 409 if the browser already has a session of either kind |
 | `GET /api/speakers/me` | Speaker | `code`, `firstNames`, `paternalSurname`, `fileName` |
 | `PUT /api/speakers/me/file` | Speaker | Multipart part `file`; 204, 400 with the reason in `detail`, or 413 above 1 MB |
+| `GET /api/speakers/me/file` | Speaker | The speaker's own file as an attachment; 404 if there is none |
 | `GET /api/attendees/types` | Public | List of `id` and `description` |
 | `POST /api/attendees` | Public | Register. JSON body; 201 with `code`, errors as for speakers |
 | `POST /api/attendees/login` | Public | As for speakers |
@@ -150,4 +157,4 @@ Each phase is a separate reviewable change and starts with failing tests. The or
 | `POST /api/logout` | Public | 204, also without a session |
 | Anything else | 401 without a session, 403 with the wrong role | |
 
-Every `POST` and `PUT` needs the CSRF header, or answers 403. Errors with a body use problem details (RFC 9457).
+Both file endpoints answer 503 when the SFTP server is not available. Every `POST` and `PUT` needs the CSRF header, or answers 403. Errors with a body use problem details (RFC 9457).

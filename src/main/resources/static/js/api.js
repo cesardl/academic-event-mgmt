@@ -62,6 +62,12 @@ export function logOut() {
     return send('POST', '/api/logout');
 }
 
+/** Returns the content of the speaker's current file. */
+export async function downloadSpeakerFile() {
+    const response = await request('/api/speakers/me/file');
+    return response.blob();
+}
+
 /** Replaces the speaker's previous file. */
 export function uploadSpeakerFile(file) {
     const body = new FormData();

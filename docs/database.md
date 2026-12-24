@@ -28,7 +28,7 @@ The three foreign keys and all unique columns are kept.
 | `speaker.address` holds 60 characters | The form accepts 60 and the column held 45, so the insert failed |
 | `sex` accepts only `M` or `F` | The only values either form can send |
 | `attendee_type.id` is not generated, and `description` is required | Fixed reference data; existing rows refer to these numbers |
-| `speaker.stored_file_name` added (V2) | `file_name` held a server path. It now holds the name the speaker chose, and the new column the generated name on disk |
+| `speaker.stored_file_name` added (V2) | `file_name` held a server path. It now holds the name the speaker chose, and the new column the generated name on the SFTP server |
 | Demo attendee and speaker not loaded | Migrations also run on servers. `db/sample-data.sql` has fictitious data for development, loaded by hand (S6) |
 
 Unchanged on purpose: `start_time`, `end_time` and `day` stay as text. No original data survives to show their format, so choosing a time type would be a guess.
@@ -51,6 +51,6 @@ Not implemented, since no original database is known to exist. If one appears, w
 2. Store each password as `{noop}` followed by the old value.
 3. Review what cannot be converted: non-numeric attendee codes, invalid birth dates, conference rows whose speaker code differs in case.
 4. Speakers registered around June 2018 may have a birth date one month late (see `33837f7` in the assessment).
-5. Copy each speaker file into the upload folder under a new generated name. Set `stored_file_name` to that name, and `file_name` to the last part of the old path.
+5. Copy each speaker file to the SFTP server, into the folder `files`, under a new generated name. Set `stored_file_name` to that name, and `file_name` to the last part of the old path.
 6. Move the identity sequences past the highest imported `id`.
 7. Compare row counts per table, and the conference list from both databases.
