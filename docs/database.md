@@ -29,18 +29,19 @@ The three foreign keys and all unique columns are kept.
 | `sex` accepts only `M` or `F` | The only values either form can send |
 | `attendee_type.id` is not generated, and `description` is required | Fixed reference data; existing rows refer to these numbers |
 | `speaker.stored_file_name` added (V2) | `file_name` held a server path. It now holds the name the speaker chose, and the new column the generated name on the SFTP server |
+| `title`, `description` and `event_date` added to `scheduled_conference` (V3) | The landing page needs them to show upcoming events. They are optional, but a date needs a title |
 | Demo attendee and speaker not loaded | Migrations also run on servers. `db/sample-data.sql` has fictitious data for development, loaded by hand (S6) |
 
 Unchanged on purpose: `start_time`, `end_time` and `day` stay as text. No original data survives to show their format, so choosing a time type would be a guess.
 
 ## Adding conferences
 
-The application only lists them, so rooms and conferences are added with SQL. The speaker must be registered, and its code written with the same upper and lower case.
+The application only lists them, so rooms and conferences are added with SQL. The speaker must be registered, and its code written with the same upper and lower case. Write times with two digits, because they are sorted as text. Without `event_date`, the conference is not on the landing page.
 
 ```sql
 INSERT INTO room (location) VALUES ('Auditorio') RETURNING id;
-INSERT INTO scheduled_conference (room_id, speaker_code, day, start_time, end_time)
-VALUES (1, 'the speaker code', 'Lunes', '09:00', '10:00');
+INSERT INTO scheduled_conference (room_id, speaker_code, title, description, event_date, start_time, end_time)
+VALUES (1, 'the speaker code', 'The title', 'What it is about', '2027-03-15', '09:00', '10:00');
 ```
 
 ## Importing existing data

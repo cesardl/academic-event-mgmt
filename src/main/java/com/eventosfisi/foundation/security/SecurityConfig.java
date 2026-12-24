@@ -50,8 +50,9 @@ class SecurityConfig {
         http
                 .authorizeHttpRequests(requests -> requests
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                        .requestMatchers(HttpMethod.GET, "/", "/index.html", "/css/**", "/js/**",
-                                "/webjars/**", "/actuator/health", "/api/session").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/", "/index.html", "/css/**", "/js/**", "/img/**",
+                                "/webjars/**", "/actuator/health", "/api/session",
+                                "/api/conferences/upcoming").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/speakers").permitAll()
                         .requestMatchers("/api/speakers/**").hasRole("SPEAKER")
                         .requestMatchers("/api/conferences").hasRole("ATTENDEE")

@@ -17,13 +17,13 @@ com.eventosfisi
 │   ├── application   registration, credential generation, account lookup for login, file rules
 │   └── infrastructure   JdbcClient repository, SFTP file storage
 ├── attendee          done, same shape
-└── conference        done: controller, repository and one record
+└── conference        done: controller, repository and one record per list
 ```
 
 Differences from the brief's sketch, all for simplicity:
 
 - **No `domain` package until a rule needs one.** The rules so far are field limits, declared on the registration records, and code generation, which belongs in SQL to be safe under concurrency.
-- **`conference` stays flat.** It is one read-only query; four sub-packages would hold one class each.
+- **`conference` stays flat.** It is two read-only queries; four sub-packages would hold one class each.
 - **No `foundation/config` or `foundation/exception`** until something belongs there.
 
 Features do not call each other's repositories. The conference list reads speaker names through its own SQL join, as the original does.
@@ -95,10 +95,11 @@ The legacy result codes are replaced by HTTP errors that name the field:
 | 100 (added) | Date | 400, with `errors.birthDate` when the date exists but is not accepted |
 | 7 | Insert failed | 409 if the DNI exists, 400 for an unknown type |
 
-### Conference list
+### Conferences and upcoming events
 
-- Only signed-in attendees see it, as in the original. Its rows were compared with the legacy query on MySQL 5.7.
-- Rows appear in the order they were added; the original had no defined order. Missing values are blank instead of "null".
+- The landing page shows every conference from today on as a card, to anyone: title, description, date, time and place. "Today" is the date in Lima. All cards share one placeholder image.
+- Only signed-in attendees see the complete list, with the speakers and also past or undated conferences, as in the original. Its rows were compared with the legacy query on MySQL 5.7.
+- Both are ordered by date and time, and undated conferences come last; the original had no defined order. Missing values are blank instead of "null".
 - There is still no screen to create conferences or rooms; see [database.md](database.md#adding-conferences).
 - The "Inscribirme" button was not migrated: it led to an "under construction" page.
 
@@ -129,7 +130,7 @@ Each phase is a separate reviewable change and starts with failing tests. The or
 | 1. Speakers (done) | Register, log in, session, log out | Accounts that relied on case-insensitive passwords | R4, R6, S2, S3 covered by tests |
 | 2. Files (done) | Authenticated upload | Existing files need moving to the new folder | S1, size limit and replacement covered |
 | 3. Attendees (done) | Register, log in | Code generation under concurrency | R1, R2 and every legacy result code covered |
-| 4. Conferences (done) | List for signed-in attendees | Dates and times are free text | Same rows as the legacy query |
+| 4. Conferences (done) | List for signed-in attendees | Dates and times were free text | Same rows as the legacy query |
 | 5. Clean-up (done) | Original application removed, names and docs reviewed | Losing the reference too early | All six capabilities checked end to end |
 
 ## 5. Assumptions and open decisions
@@ -145,7 +146,7 @@ Each phase is a separate reviewable change and starts with failing tests. The or
 | Method and path | Access | Purpose |
 |---|---|---|
 | `GET /actuator/health` | Public | `{"status":"UP"}`; status 503 when the database is unreachable |
-| `GET /`, `/css/**`, `/js/**`, `/webjars/**` | Public | The SPA |
+| `GET /`, `/css/**`, `/js/**`, `/img/**`, `/webjars/**` | Public | The SPA |
 | `GET /api/session` | Public | `role`: `SPEAKER`, `ATTENDEE` or null |
 | `POST /api/speakers` | Public | Register. JSON body; 201 with `code` and `password`, 400 with `errors` per field, 409 if the DNI exists |
 | `POST /api/speakers/login` | Public | Form fields `username` (the code) and `password`; 204, 401, or 409 if the browser already has a session of either kind |
@@ -156,7 +157,8 @@ Each phase is a separate reviewable change and starts with failing tests. The or
 | `POST /api/attendees` | Public | Register. JSON body; 201 with `code`, errors as for speakers |
 | `POST /api/attendees/login` | Public | As for speakers |
 | `GET /api/attendees/me` | Attendee | `code`, `firstNames`, `paternalSurname` |
-| `GET /api/conferences` | Attendee | List of `location`, `speaker`, `day`, `startTime`, `endTime` |
+| `GET /api/conferences/upcoming` | Public | List of `title`, `description`, `date`, `startTime`, `endTime`, `location` |
+| `GET /api/conferences` | Attendee | List of `title`, `location`, `speaker`, `date`, `day`, `startTime`, `endTime` |
 | `POST /api/logout` | Public | 204, also without a session |
 | Anything else | 401 without a session, 403 with the wrong role | |
 

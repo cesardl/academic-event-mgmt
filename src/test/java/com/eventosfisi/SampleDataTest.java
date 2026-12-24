@@ -26,7 +26,7 @@ class SampleDataTest {
     private JdbcTemplate jdbc;
 
     @Test
-    void sampleAccountsWorkAndConferencesAreListed() throws Exception {
+    void sampleAccountsWorkAndEventsAreListed() throws Exception {
         jdbc.execute((Connection connection) -> {
             ScriptUtils.executeSqlScript(connection, new FileSystemResource("db/sample-data.sql"));
             return null;
@@ -36,8 +36,11 @@ class SampleDataTest {
         var attendee = logIn("/api/attendees", "1");
         mvc.perform(get("/api/conferences").session(attendee))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(4)))
-                .andExpect(jsonPath("$[0].speaker").value("Ana Rojas Núñez"));
+                .andExpect(jsonPath("$", hasSize(7)))
+                .andExpect(jsonPath("$[1].speaker").value("Ana Rojas Núñez"));
+        mvc.perform(get("/api/conferences/upcoming"))
+                .andExpect(jsonPath("$", hasSize(6)))
+                .andExpect(jsonPath("$[0].title").value("Introducción a la inteligencia artificial"));
     }
 
     private MockHttpSession logIn(String accounts, String code) throws Exception {

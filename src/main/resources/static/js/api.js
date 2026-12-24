@@ -7,16 +7,6 @@ export class ApiError extends Error {
     }
 }
 
-/** Returns true when the application and its database respond. */
-export async function isServiceUp() {
-    try {
-        const response = await fetch('/actuator/health');
-        return response.ok;
-    } catch {
-        return false;
-    }
-}
-
 /** Returns "SPEAKER", "ATTENDEE", or null when nobody is signed in. */
 export async function currentRole() {
     const response = await request('/api/session');
@@ -56,6 +46,12 @@ export function logInAttendee(code, password) {
 
 export async function currentAttendee() {
     const response = await request('/api/attendees/me');
+    return response.json();
+}
+
+/** Returns what anyone can see of the conferences from today on. */
+export async function upcomingEvents() {
+    const response = await request('/api/conferences/upcoming');
     return response.json();
 }
 

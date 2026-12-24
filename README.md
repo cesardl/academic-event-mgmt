@@ -4,7 +4,7 @@
 
 Academic event management. A 2006 university project that I found in my files and decided to bring back to life, now rebuilt with Spring Boot, PostgreSQL and plain JavaScript.
 
-**What it does:** speakers can register, log in, and upload and download their file, and attendees can register, log in and see the conference list. This covers everything that worked in the original application, whose source is in the Git history (commit `8361bb1` and earlier). Its database schema is `db/eventos_fisi_schema.sql`.
+**What it does:** the landing page shows the upcoming events. Speakers can register, log in, and upload and download their file, and attendees can register, log in and see the complete conference list. This covers everything that worked in the original application, whose source is in the Git history (commit `8361bb1` and earlier). Its database schema is `db/eventos_fisi_schema.sql`.
 
 ## Requirements
 

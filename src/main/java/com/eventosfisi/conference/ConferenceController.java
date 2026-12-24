@@ -17,4 +17,9 @@ class ConferenceController {
     List<ScheduledConference> list() {
         return conferences.findAll();
     }
+
+    @GetMapping("/api/conferences/upcoming")
+    List<UpcomingEvent> upcoming() {
+        return conferences.findUpcoming();
+    }
 }

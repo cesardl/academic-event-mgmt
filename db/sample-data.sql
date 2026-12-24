@@ -23,16 +23,39 @@ VALUES
     (3, '00000013', 'Pedro', 'Vega', NULL, NULL, NULL, NULL,
         NULL, NULL, NULL, '{noop}ejemplo123', '1995-12-24', 'M', NULL, NULL, 3);
 
-WITH new_room AS (
-    INSERT INTO room (location) VALUES ('Auditorio'), ('Aula 101'), ('Laboratorio 2') RETURNING id, location
-)
-INSERT INTO scheduled_conference (room_id, speaker_code, day, start_time, end_time)
-SELECT new_room.id, planned.speaker_code, planned.day, planned.start_time, planned.end_time
-FROM (VALUES
-    (1, 'Auditorio', 'arojas01', 'Lunes', '09:00', '10:00'),
-    (2, 'Aula 101', 'lsoto002', 'Lunes', '10:30', '12:00'),
-    (3, 'Laboratorio 2', 'mdiaz003', 'Martes', '15:00', '17:00'),
-    (4, 'Auditorio', 'arojas01', 'Miércoles', '18:00', '19:30')
-) AS planned (position, location, speaker_code, day, start_time, end_time)
-JOIN new_room USING (location)
-ORDER BY planned.position;
+INSERT INTO room (location)
+SELECT sample.location FROM (VALUES ('Auditorio'), ('Aula 101'), ('Laboratorio 2')) AS sample (location)
+WHERE NOT EXISTS (SELECT FROM room WHERE room.location = sample.location);
+
+-- Six upcoming events and a past one, counting from today. Loading this file again moves them to new
+-- dates. The untitled rows that it also updates are the ones that its first version added.
+MERGE INTO scheduled_conference AS existing
+USING (
+    SELECT planned.*, (SELECT min(id) FROM room WHERE room.location = planned.location) AS room_id
+    FROM (VALUES
+        ('arojas01', 'Auditorio', 7, '09:00', '10:00', 'Introducción a la inteligencia artificial',
+            'Qué es, qué no es y cómo se usa hoy en la universidad. No requiere conocimientos previos.'),
+        ('lsoto002', 'Aula 101', 7, '10:30', '12:00', 'Arquitectura de software para proyectos reales',
+            'Decisiones sencillas que ahorran meses de trabajo, con ejemplos de sistemas en producción.'),
+        ('mdiaz003', 'Laboratorio 2', 10, '15:00', '17:00', 'Taller de seguridad web',
+            'Encuentre y corrija las fallas más comunes en una aplicación de práctica. Traiga su laptop.'),
+        ('arojas01', 'Auditorio', 14, '18:00', '19:30', 'Ética y uso responsable de los datos',
+            'Una conversación abierta sobre privacidad, sesgos y las obligaciones de quien programa.'),
+        ('lsoto002', 'Auditorio', 21, '16:00', '17:30', 'Computación en la nube desde cero',
+            'Publique su primera aplicación paso a paso y aprenda a estimar cuánto cuesta mantenerla.'),
+        ('mdiaz003', 'Aula 101', 30, '11:00', '12:30', 'Accesibilidad en aplicaciones web',
+            'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt.'),
+        ('lsoto002', 'Laboratorio 2', -7, '08:00', '09:00', 'Bienvenida al ciclo de conferencias',
+            'Presentación de los ponentes y del programa.')
+    ) AS planned (speaker_code, location, days_from_today, start_time, end_time, title, description)
+) AS sample
+ON existing.speaker_code = sample.speaker_code
+    AND (existing.title = sample.title
+        OR (existing.title IS NULL AND existing.room_id = sample.room_id
+            AND existing.start_time = sample.start_time))
+WHEN MATCHED THEN UPDATE SET title = sample.title, description = sample.description, day = NULL,
+    event_date = current_date + sample.days_from_today
+WHEN NOT MATCHED THEN
+    INSERT (speaker_code, room_id, event_date, start_time, end_time, title, description)
+    VALUES (sample.speaker_code, sample.room_id, current_date + sample.days_from_today, sample.start_time,
+        sample.end_time, sample.title, sample.description);
