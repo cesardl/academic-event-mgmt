@@ -46,3 +46,30 @@ function showFieldErrors(form, errors) {
         field.setAttribute('aria-invalid', String(message !== ''));
     }
 }
+
+/**
+ * Builds labelled fields from { name, label, attributes } for an input, or { name, label, options }
+ * for a list. These texts become HTML, so they must be fixed, never user data.
+ */
+export function fieldsHtml(fields) {
+    return `<div class="row g-3">${fields.map(fieldHtml).join('')}</div>`;
+}
+
+function fieldHtml({ name, label, attributes, options }) {
+    const control = options
+        ? `<select id="${name}" name="${name}" class="form-select" aria-describedby="${name}-error">
+               ${options.map(optionHtml).join('')}
+           </select>`
+        : `<input id="${name}" name="${name}" class="form-control" aria-describedby="${name}-error" ${attributes}>`;
+    return `
+        <div class="col-md-6">
+            <label for="${name}" class="form-label">${label}</label>
+            ${control}
+            <div id="${name}-error" class="invalid-feedback" data-field="${name}"></div>
+        </div>`;
+}
+
+function optionHtml(option) {
+    const [value, text] = Array.isArray(option) ? option : [option, option];
+    return `<option value="${value}">${text}</option>`;
+}

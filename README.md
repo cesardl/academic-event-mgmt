@@ -2,7 +2,7 @@
 
 Academic event management. A 2006 university project that I found in my files and decided to bring back to life; it is now being modernized step by step.
 
-**Status:** speakers can register, log in and upload their file (Phases 1 and 2). Attendees and conferences still live only in the original application, in `legacy/`. See the [plan](docs/architecture.md#4-plan).
+**Status:** speakers can register, log in and upload their file, and attendees can register and log in (Phases 1 to 3). The conference list still lives only in the original application, in `legacy/`. See the [plan](docs/architecture.md#4-plan).
 
 ## Requirements
 

@@ -1,5 +1,5 @@
 import { registerSpeaker } from '../../api.js';
-import { onSubmit } from '../../form.js';
+import { fieldsHtml, onSubmit } from '../../form.js';
 
 // Limits and required fields repeat SpeakerRegistration.java, which has the final word.
 const FIELDS = [
@@ -23,7 +23,7 @@ export function registerSpeakerView(content) {
     content.innerHTML = `
         <h1>Registro de ponentes</h1>
         <form>
-            <div class="row g-3">${FIELDS.map(fieldHtml).join('')}</div>
+            ${fieldsHtml(FIELDS)}
             <p role="alert" class="text-danger mt-3"></p>
             <button type="submit" class="btn btn-primary">Registrar</button>
         </form>`;
@@ -36,25 +36,6 @@ export function registerSpeakerView(content) {
         const credentials = await registerSpeaker(registration);
         showCredentials(content, registration, credentials);
     });
-}
-
-function fieldHtml({ name, label, attributes, options }) {
-    const control = options
-        ? `<select id="${name}" name="${name}" class="form-select" aria-describedby="${name}-error">
-               ${options.map(optionHtml).join('')}
-           </select>`
-        : `<input id="${name}" name="${name}" class="form-control" aria-describedby="${name}-error" ${attributes}>`;
-    return `
-        <div class="col-md-6">
-            <label for="${name}" class="form-label">${label}</label>
-            ${control}
-            <div id="${name}-error" class="invalid-feedback" data-field="${name}"></div>
-        </div>`;
-}
-
-function optionHtml(option) {
-    const [value, text] = Array.isArray(option) ? option : [option, option];
-    return `<option value="${value}">${text}</option>`;
 }
 
 function showCredentials(content, { firstNames, paternalSurname }, { code, password }) {

@@ -32,8 +32,9 @@ There is no linter.
 - `SecurityConfig` denies every path it does not list, so new public endpoints and static folders must be added there.
 - No Node tooling. The CSP blocks inline scripts and styles, and views must insert data with `textContent`.
 - The Bootstrap version appears in both `pom.xml` and `static/index.html`; a test checks that they agree.
-- Login and logout are Spring Security filters configured in `SecurityConfig`, not controllers. `SpeakerLoginService` supplies the accounts, and re-hashes imported `{noop}` passwords on login.
-- SPA: a view is a function that fills an element, registered in `js/app.js`. All requests go through `js/api.js` (it adds the CSRF header) and forms through `js/form.js`.
+- Login and logout are Spring Security filters configured in `SecurityConfig`, not controllers. Speakers and attendees are separate accounts with one filter chain each: `/api/attendees/**` has its own, and the main chain covers everything else. `SpeakerLoginService` and `AttendeeLoginService` supply the accounts, and re-hash imported `{noop}` passwords on login.
+- In tests use `com.eventosfisi.Csrf.csrf()`, not the one from Spring Security, which alters the application context that all tests share.
+- SPA: a view is a function that fills an element, registered in `js/app.js`. All requests go through `js/api.js` (it adds the CSRF header), forms through `js/form.js`, and pages that need a session through `js/session.js`.
 - Speaker files live outside the database, in `eventosfisi.upload-dir` (`uploads/` in development, `target/test-uploads` in tests). Never build a path from a client file name.
 - Validation messages reach users, so the locale is fixed to Spanish.
 - Speaker codes ignore case: look them up with `lower(code)`.

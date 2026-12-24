@@ -1,22 +1,16 @@
-import { ApiError, currentSpeaker, logOut, uploadSpeakerFile } from '../../api.js';
+import { ApiError, currentSpeaker, uploadSpeakerFile } from '../../api.js';
 import { onSubmit } from '../../form.js';
+import { addLogOut, goToLogin, loadUser, needsLogin } from '../../session.js';
 
-const LOGIN = '#/ponentes/ingreso';
+const LOGIN = '/ponentes/ingreso';
 
 // SpeakerFileService.java has the final word on both.
 const FILE_TYPES = '.pdf,.ppt,.pptx,.doc,.docx';
 const MAX_FILE_BYTES = 512 * 1024;
 
 export async function speakerPanelView(content) {
-    let speaker;
-    try {
-        speaker = await currentSpeaker();
-    } catch (error) {
-        if (error.status === 401) {
-            goToLogin();
-        } else {
-            content.textContent = 'No se pudo cargar la página. Inténtelo nuevamente.';
-        }
+    const speaker = await loadUser(content, currentSpeaker, LOGIN);
+    if (!speaker) {
         return;
     }
 
@@ -34,14 +28,12 @@ export async function speakerPanelView(content) {
             </div>
             <p role="alert" class="text-danger mt-2"></p>
             <button type="submit" class="btn btn-primary">Cargar archivo</button>
-        </form>
-        <button id="log-out" type="button" class="btn btn-outline-secondary">Cerrar sesión</button>
-        <p id="log-out-error" role="alert" class="text-danger mt-2"></p>`;
+        </form>`;
     content.querySelector('#speaker').textContent =
         `${speaker.code}: ${speaker.firstNames} ${speaker.paternalSurname ?? ''}`;
 
     enableUpload(content, speaker.fileName);
-    enableLogOut(content);
+    addLogOut(content, LOGIN);
 }
 
 function enableUpload(content, currentName) {
@@ -57,29 +49,12 @@ function enableUpload(content, currentName) {
         try {
             await uploadSpeakerFile(file);
         } catch (error) {
-            if (error.status === 401) {
-                goToLogin();
+            if (needsLogin(error)) {
+                goToLogin(LOGIN);
             }
             throw error;
         }
         currentFile.textContent = `Archivo cargado: ${file.name}`;
         form.reset();
     });
-}
-
-function enableLogOut(content) {
-    content.querySelector('#log-out').addEventListener('click', async () => {
-        try {
-            await logOut();
-            goToLogin();
-        } catch {
-            content.querySelector('#log-out-error').textContent =
-                'No se pudo cerrar la sesión. Inténtelo nuevamente.';
-        }
-    });
-}
-
-/** Replaces this entry in the history, so that "back" does not return here. */
-function goToLogin() {
-    location.replace(LOGIN);
 }

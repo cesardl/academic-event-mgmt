@@ -1,0 +1,106 @@
+package com.eventosfisi.attendee;
+
+import static com.eventosfisi.Csrf.csrf;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.eventosfisi.IntegrationTest;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+
+@IntegrationTest
+class AttendeeSessionTest {
+
+    private static final String ATTENDEES = "/api/attendees";
+    private static final String SPEAKERS = "/api/speakers";
+
+    @Autowired
+    private MockMvc mvc;
+    @Autowired
+    private JdbcClient jdbc;
+
+    /** Imported accounts, with plain-text passwords. */
+    @BeforeEach
+    void insertOneAttendeeAndOneSpeaker() {
+        jdbc.sql("""
+                INSERT INTO attendee (code, national_id, first_names, paternal_surname, encoded_password, birth_date,
+                    attendee_type_id)
+                VALUES (12, '00000001', 'Ana', 'Quispe', '{noop}Secreto1', DATE '2000-01-31', 1)
+                """).update();
+        jdbc.sql("""
+                INSERT INTO speaker (code, national_id, first_names, encoded_password, birth_date, sex)
+                VALUES ('speakera', '00000001', 'Luis', '{noop}Secreto2', DATE '1980-05-09', 'M')
+                """).update();
+    }
+
+    @Test
+    void signedInAttendeeSeesTheirProfile() throws Exception {
+        var session = sessionOf(logIn(ATTENDEES, "12", "Secreto1").andExpect(status().isNoContent()));
+
+        mvc.perform(get("/api/attendees/me").session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().json("""
+                        {"code": 12, "firstNames": "Ana", "paternalSurname": "Quispe"}
+                        """));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"12, secreto1", "12, ''", "13, Secreto1", "abc, Secreto1", "'', Secreto1", "-12, Secreto1",
+            "99999999999999, Secreto1"})
+    void wrongCredentialsAreRejected(String code, String password) throws Exception {
+        logIn(ATTENDEES, code, password).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void importedPasswordIsHashedOnFirstLogin() throws Exception {
+        logIn(ATTENDEES, "12", "Secreto1").andExpect(status().isNoContent());
+
+        assertThat(jdbc.sql("SELECT encoded_password FROM attendee").query(String.class).single())
+                .startsWith("{bcrypt}");
+        logIn(ATTENDEES, "12", "Secreto1").andExpect(status().isNoContent());
+    }
+
+    @Test
+    void accountsOnlyWorkInTheirOwnLogin() throws Exception {
+        logIn(SPEAKERS, "12", "Secreto1").andExpect(status().isUnauthorized());
+        logIn(ATTENDEES, "speakera", "Secreto2").andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void eachRoleOnlyReachesItsOwnPaths() throws Exception {
+        var attendee = sessionOf(logIn(ATTENDEES, "12", "Secreto1"));
+        var speaker = sessionOf(logIn(SPEAKERS, "speakera", "Secreto2"));
+
+        mvc.perform(get("/api/speakers/me").session(attendee)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/attendees/me").session(speaker)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/attendees/me")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void logoutEndsTheSession() throws Exception {
+        var session = sessionOf(logIn(ATTENDEES, "12", "Secreto1"));
+
+        mvc.perform(post("/api/logout").with(csrf()).session(session)).andExpect(status().isNoContent());
+
+        assertThat(session.isInvalid()).isTrue();
+    }
+
+    private ResultActions logIn(String accounts, String code, String password) throws Exception {
+        return mvc.perform(post(accounts + "/login").with(csrf())
+                .param("username", code).param("password", password));
+    }
+
+    private static MockHttpSession sessionOf(ResultActions login) {
+        return (MockHttpSession) login.andReturn().getRequest().getSession(false);
+    }
+}

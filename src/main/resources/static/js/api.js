@@ -32,6 +32,27 @@ export async function currentSpeaker() {
     return response.json();
 }
 
+/** Returns the kinds of attendee, as { id, description }. */
+export async function attendeeTypes() {
+    const response = await request('/api/attendees/types');
+    return response.json();
+}
+
+/** Returns the new attendee's code. */
+export async function registerAttendee(registration) {
+    const response = await send('POST', '/api/attendees', JSON.stringify(registration), 'application/json');
+    return response.json();
+}
+
+export function logInAttendee(code, password) {
+    return send('POST', '/api/attendees/login', new URLSearchParams({ username: code, password }));
+}
+
+export async function currentAttendee() {
+    const response = await request('/api/attendees/me');
+    return response.json();
+}
+
 export function logOut() {
     return send('POST', '/api/logout');
 }
