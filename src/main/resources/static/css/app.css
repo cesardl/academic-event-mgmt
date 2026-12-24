@@ -1,0 +1,8 @@
+.app-header {
+    background-color: #7a1f2b;
+}
+
+/* Focused by the router so that screen readers announce the new view. */
+#view:focus {
+    outline: none;
+}
