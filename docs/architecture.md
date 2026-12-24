@@ -81,6 +81,7 @@ Features do not call each other's repositories. The conference list reads speake
 ### Attendee rules
 
 - The code is the highest one plus one, starting at 1. The database calculates it while inserting, and a registration that loses a race tries again, so codes are unique and consecutive (R2).
+- An attendee can also have a username, accepted at login in place of the code and in any case. Registration does not ask for it, so for now only the sample data has them.
 - DNI, first names, paternal surname, password, birth date, sex and type are required. The original stored blanks, and even accepted a blank password.
 - The attendee chooses the password: up to 20 characters as before, and now at least 8. Imported shorter ones keep working.
 - The birth date must exist, be in the past and not be before 1930 (R1).
@@ -155,7 +156,7 @@ Each phase is a separate reviewable change and starts with failing tests. The or
 | `GET /api/speakers/me/file` | Speaker | The speaker's own file as an attachment; 404 if there is none |
 | `GET /api/attendees/types` | Public | List of `id` and `description` |
 | `POST /api/attendees` | Public | Register. JSON body; 201 with `code`, errors as for speakers |
-| `POST /api/attendees/login` | Public | As for speakers |
+| `POST /api/attendees/login` | Public | As for speakers; `username` is the code or the username |
 | `GET /api/attendees/me` | Attendee | `code`, `firstNames`, `paternalSurname` |
 | `GET /api/conferences/upcoming` | Public | List of `title`, `description`, `date`, `startTime`, `endTime`, `location` |
 | `GET /api/conferences` | Attendee | List of `title`, `location`, `speaker`, `date`, `day`, `startTime`, `endTime` |

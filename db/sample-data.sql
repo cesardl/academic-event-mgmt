@@ -1,27 +1,60 @@
 -- Fictitious data for a local PostgreSQL database whose tables already exist. Never load it on a
--- server: every account has the password ejemplo123. {noop} marks it as plain text; the application
--- hashes it on the first login. Loading it twice fails on the first statement and adds nothing.
+-- server: these passwords are public. It can be loaded again: accounts that exist are left alone.
+--
+--   Speakers    arojas01, lsoto002, mdiaz003   password ejemplo123
+--               asCaaaar                       password aaiaaaDz
+--   Attendees   1, 2, 3                        password ejemplo123
+--               ECordova                       password edgar
+--               DMartinez                      password delia
+--               LHanampa                       password luis
+--
+-- The hashes are the ones that the application writes. Attendees get the next free codes, so the first
+-- three only have the codes 1 to 3 if nobody registered before.
 
 INSERT INTO speaker (code, national_id, first_names, paternal_surname, maternal_surname, email, province, city,
-    country, address, phone, encoded_password, birth_date, sex, institution, job_title)
+    country, address, phone, birth_date, sex, institution, job_title, encoded_password)
 VALUES
     ('arojas01', '00000001', 'Ana', 'Rojas', 'Núñez', 'ana@example.com', 'Lima', 'Lima',
-        'Perú', 'Av. Ejemplo 101', '000000001', '{noop}ejemplo123', '1975-03-14', 'F', 'UNMSM', 'Docente'),
+        'Perú', 'Av. Ejemplo 101', '000000001', '1975-03-14', 'F', 'UNMSM', 'Docente',
+        '{bcrypt}$2a$10$ijUYFjInQsaY0ZVF52ZtjOcolKL/NNWq4JArGojZZMbX62RL4R.q.'),
     ('lsoto002', '00000002', 'Luis', 'Soto', NULL, 'luis@example.com', 'Arequipa', 'Arequipa',
-        'Perú', 'Calle Ejemplo 202', NULL, '{noop}ejemplo123', '1980-11-02', 'M', 'Empresa Ejemplo', 'Arquitecto'),
+        'Perú', 'Calle Ejemplo 202', NULL, '1980-11-02', 'M', 'Empresa Ejemplo', 'Arquitecto',
+        '{bcrypt}$2a$10$ijUYFjInQsaY0ZVF52ZtjOcolKL/NNWq4JArGojZZMbX62RL4R.q.'),
     ('mdiaz003', '00000003', 'María José', 'Díaz', 'Peña', NULL, NULL, NULL,
-        NULL, NULL, NULL, '{noop}ejemplo123', '1990-07-28', 'F', NULL, NULL);
+        NULL, NULL, NULL, '1990-07-28', 'F', NULL, NULL,
+        '{bcrypt}$2a$10$ijUYFjInQsaY0ZVF52ZtjOcolKL/NNWq4JArGojZZMbX62RL4R.q.'),
+    ('asCaaaar', '00000004', 'Carlos', 'Medina', NULL, 'carlos@example.com', 'Lima', 'Lima',
+        'Perú', NULL, NULL, '1985-06-20', 'M', 'UNMSM', 'Investigador',
+        '{bcrypt}$2a$10$QzR79o9lEWPjFqALPWQth.xsopfKhZciltEmz6DezmtT0lM6Yabfi')
+ON CONFLICT DO NOTHING;
 
--- One attendee of each type. The next one to register gets code 4.
-INSERT INTO attendee (code, national_id, first_names, paternal_surname, maternal_surname, email, province, city,
-    country, address, phone, encoded_password, birth_date, sex, institution, job_title, attendee_type_id)
-VALUES
-    (1, '00000011', 'Carla', 'Quispe', 'Ramos', 'carla@example.com', 'Lima', 'Lima',
-        'Perú', 'Jr. Ejemplo 303', '000000011', '{noop}ejemplo123', '2004-05-09', 'F', 'UNMSM', NULL, 1),
-    (2, '00000012', 'Jorge', 'Muñoz', 'León', 'jorge@example.com', 'Lima', 'Callao',
-        'Perú', NULL, NULL, '{noop}ejemplo123', '1970-01-31', 'M', 'UNMSM', 'Profesor', 2),
-    (3, '00000013', 'Pedro', 'Vega', NULL, NULL, NULL, NULL,
-        NULL, NULL, NULL, '{noop}ejemplo123', '1995-12-24', 'M', NULL, NULL, 3);
+INSERT INTO attendee (code, username, national_id, first_names, paternal_surname, maternal_surname, email, province,
+    city, country, address, phone, birth_date, sex, institution, job_title, attendee_type_id, encoded_password)
+SELECT (SELECT coalesce(max(code), 0) FROM attendee) + row_number() OVER (ORDER BY sample.national_id),
+    username, national_id, first_names, paternal_surname, maternal_surname, email, province,
+    city, country, address, phone, birth_date::date, sex, institution, job_title, attendee_type_id, encoded_password
+FROM (VALUES
+    (NULL, '00000011', 'Carla', 'Quispe', 'Ramos', 'carla@example.com', 'Lima', 'Lima',
+        'Perú', 'Jr. Ejemplo 303', '000000011', '2004-05-09', 'F', 'UNMSM', NULL, 1,
+        '{bcrypt}$2a$10$ijUYFjInQsaY0ZVF52ZtjOcolKL/NNWq4JArGojZZMbX62RL4R.q.'),
+    (NULL, '00000012', 'Jorge', 'Muñoz', 'León', 'jorge@example.com', 'Lima', 'Callao',
+        'Perú', NULL, NULL, '1970-01-31', 'M', 'UNMSM', 'Profesor', 2,
+        '{bcrypt}$2a$10$ijUYFjInQsaY0ZVF52ZtjOcolKL/NNWq4JArGojZZMbX62RL4R.q.'),
+    (NULL, '00000013', 'Pedro', 'Vega', NULL, NULL, NULL, NULL,
+        NULL, NULL, NULL, '1995-12-24', 'M', NULL, NULL, 3,
+        '{bcrypt}$2a$10$ijUYFjInQsaY0ZVF52ZtjOcolKL/NNWq4JArGojZZMbX62RL4R.q.'),
+    ('ECordova', '00000014', 'Edgar', 'Cordova', NULL, 'edgar@example.com', 'Lima', 'Lima',
+        'Perú', NULL, NULL, '2003-02-11', 'M', 'UNMSM', NULL, 1,
+        '{bcrypt}$2a$10$.C0AjURUpwDF6lSOYsmaPOzUPgVai/XZ6cCiHU7i5tIyrGKeyOBze'),
+    ('DMartinez', '00000015', 'Delia', 'Martinez', NULL, 'delia@example.com', 'Lima', 'Lima',
+        'Perú', NULL, NULL, '1978-09-05', 'F', 'UNMSM', 'Profesora', 2,
+        '{bcrypt}$2a$10$onSJ1tOjpYRuke1tGVxjAuT96tFC65DjV5c6/XIBRcx8iYWgRIEQi'),
+    ('LHanampa', '00000016', 'Luis', 'Hanampa', NULL, 'lhanampa@example.com', 'Lima', 'Lima',
+        'Perú', NULL, NULL, '1992-04-17', 'M', NULL, NULL, 3,
+        '{bcrypt}$2a$10$i0n37WT9bLCJjlAZR8BC0OSr6mO79rPfNLbsx.TYD4ElALOb655Se')
+) AS sample (username, national_id, first_names, paternal_surname, maternal_surname, email, province,
+    city, country, address, phone, birth_date, sex, institution, job_title, attendee_type_id, encoded_password)
+WHERE NOT EXISTS (SELECT FROM attendee WHERE attendee.national_id = sample.national_id);
 
 INSERT INTO room (location)
 SELECT sample.location FROM (VALUES ('Auditorio'), ('Aula 101'), ('Laboratorio 2')) AS sample (location)

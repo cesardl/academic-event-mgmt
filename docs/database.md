@@ -30,6 +30,7 @@ The three foreign keys and all unique columns are kept.
 | `attendee_type.id` is not generated, and `description` is required | Fixed reference data; existing rows refer to these numbers |
 | `speaker.stored_file_name` added (V2) | `file_name` held a server path. It now holds the name the speaker chose, and the new column the generated name on the SFTP server |
 | `title`, `description` and `event_date` added to `scheduled_conference` (V3) | The landing page needs them to show upcoming events. They are optional, but a date needs a title |
+| `attendee.username` added (V4) | An optional name to log in with. It cannot be only digits, so it is never taken for a code |
 | Demo attendee and speaker not loaded | Migrations also run on servers. `db/sample-data.sql` has fictitious data for development, loaded by hand (S6) |
 
 Unchanged on purpose: `start_time`, `end_time` and `day` stay as text. No original data survives to show their format, so choosing a time type would be a guess.

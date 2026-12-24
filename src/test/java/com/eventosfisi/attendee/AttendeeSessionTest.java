@@ -2,9 +2,11 @@ package com.eventosfisi.attendee;
 
 import static com.eventosfisi.Csrf.csrf;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.eventosfisi.IntegrationTest;
@@ -13,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
@@ -69,6 +72,26 @@ class AttendeeSessionTest {
         assertThat(jdbc.sql("SELECT encoded_password FROM attendee").query(String.class).single())
                 .startsWith("{bcrypt}");
         logIn(ATTENDEES, "12", "Secreto1").andExpect(status().isNoContent());
+    }
+
+    /** The code still identifies the attendee afterwards. */
+    @ParameterizedTest
+    @CsvSource({"AQuispe", "aquispe"})
+    void anAttendeeWithAUsernameCanLogInWithIt(String username) throws Exception {
+        jdbc.sql("UPDATE attendee SET username = 'AQuispe'").update();
+
+        var session = sessionOf(logIn(ATTENDEES, username, "Secreto1").andExpect(status().isNoContent()));
+
+        mvc.perform(get("/api/attendees/me").session(session)).andExpect(jsonPath("$.code").value(12));
+        logIn(ATTENDEES, "12", "Secreto1").andExpect(status().isNoContent());
+        logIn(ATTENDEES, username, "secreto1").andExpect(status().isUnauthorized());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"13", "''"})
+    void aUsernameCannotLookLikeACode(String username) {
+        assertThatThrownBy(() -> jdbc.sql("UPDATE attendee SET username = ?").param(username).update())
+                .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test

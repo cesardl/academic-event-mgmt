@@ -38,13 +38,13 @@ docker compose stop                                          # stop both contain
 docker compose down -v                                       # delete both with all their data
 ```
 
-The application creates and updates the tables when it starts. They are empty except for the attendee types. To add fictitious speakers, attendees and conferences, start the application once and run `db/sample-data.sql`, from your database client or with:
+The application creates and updates the tables when it starts. They are empty except for the attendee types. To add fictitious speakers, attendees and events, start the application once and run `db/sample-data.sql`, from your database client or with:
 
 ```bash
 docker exec -i eventos-fisi-postgres psql -U eventos_fisi -1 -v ON_ERROR_STOP=1 < db/sample-data.sql
 ```
 
-The accounts and their password are in that file. It is for local databases only.
+In PowerShell, which has no `<`, write that command between quotes after `cmd /c`. The accounts and their passwords are listed at the top of the file. It is for local databases only. Load it again whenever the sample events are in the past: it moves them to new dates and leaves existing accounts alone.
 
 ### File server
 

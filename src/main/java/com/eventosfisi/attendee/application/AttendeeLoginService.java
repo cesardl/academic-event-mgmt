@@ -8,7 +8,10 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-/** Lets Spring Security read attendee accounts, and re-hash imported passwords after a login. */
+/**
+ * Lets Spring Security read attendee accounts, and re-hash imported passwords after a login. Attendees
+ * identify themselves with their code or, if they have one, their username. The session keeps the code.
+ */
 @Service
 class AttendeeLoginService implements UserDetailsService, UserDetailsPasswordService {
 
@@ -19,14 +22,12 @@ class AttendeeLoginService implements UserDetailsService, UserDetailsPasswordSer
     }
 
     @Override
-    public UserDetails loadUserByUsername(String code) {
-        // Anything that is not a code would fail to convert, and look like a server error.
-        if (!code.matches("[0-9]{1,9}")) {
-            throw unknownAttendee();
-        }
-        return attendees.findEncodedPassword(Integer.parseInt(code))
-                .map(encodedPassword -> account(code, encodedPassword))
-                .orElseThrow(AttendeeLoginService::unknownAttendee);
+    public UserDetails loadUserByUsername(String codeOrUsername) {
+        var account = codeOrUsername.matches("[0-9]{1,9}")
+                ? attendees.findAccountByCode(Integer.parseInt(codeOrUsername))
+                : attendees.findAccountByUsername(codeOrUsername);
+        return account.map(found -> account(String.valueOf(found.code()), found.encodedPassword()))
+                .orElseThrow(() -> new UsernameNotFoundException("Unknown attendee"));
     }
 
     @Override
@@ -37,9 +38,5 @@ class AttendeeLoginService implements UserDetailsService, UserDetailsPasswordSer
 
     private static UserDetails account(String code, String encodedPassword) {
         return User.withUsername(code).password(encodedPassword).roles("ATTENDEE").build();
-    }
-
-    private static UsernameNotFoundException unknownAttendee() {
-        return new UsernameNotFoundException("Unknown attendee");
     }
 }

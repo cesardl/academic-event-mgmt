@@ -33,7 +33,7 @@ Sonar settings are properties in `pom.xml`. `sonar.sources` is set there because
 
 - TDD: write the failing test first. Integration tests use `@IntegrationTest` (whole application, real PostgreSQL and SFTP server; the database is rolled back after each test, the files are not). No H2.
 - Code, comments, database names and docs in English; text shown to users in Spanish.
-- SQL through `JdbcClient`, no JPA. Schema changes go in a new Flyway migration. `db/sample-data.sql` is development data loaded by hand, never a migration; `SampleDataTest` checks that it still fits the schema.
+- SQL through `JdbcClient`, no JPA. Schema changes go in a new Flyway migration. `db/sample-data.sql` is development data loaded by hand, never a migration; `SampleDataTest` checks that it still fits the schema and can be loaded twice. Its passwords are stored as bcrypt hashes.
 - `SecurityConfig` denies every path it does not list, so new public endpoints and static folders must be added there.
 - No Node tooling. The CSP blocks inline scripts and styles, and views must insert data with `textContent`.
 - The Bootstrap version appears in both `pom.xml` and `static/index.html`; a test checks that they agree.
@@ -42,7 +42,7 @@ Sonar settings are properties in `pom.xml`. `sonar.sources` is set there because
 - SPA: a view is a function that fills an element, registered in `js/app.js`. All requests go through `js/api.js` (it adds the CSRF header), forms through `js/form.js`, and everything about the session through `js/session.js`. Mark an element with `data-for` (`NONE`, `SPEAKER`, `ATTENDEE` or `USER`) to show it only to them.
 - Speaker files live on the SFTP server, behind the interface `SpeakerFileStorage`. Never build a path from a client file name, and never log SFTP credentials. The image digest appears in both `compose.yaml` and `IntegrationTest`.
 - Validation messages reach users, so the locale is fixed to Spanish.
-- Speaker codes ignore case: look them up with `lower(code)`.
+- Speaker codes and attendee usernames ignore case: look them up with `lower(...)`.
 
 ## The original application
 
