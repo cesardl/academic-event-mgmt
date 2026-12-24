@@ -17,7 +17,7 @@ com.eventosfisi
 │   ├── application   registration, credential generation, account lookup for login, file rules
 │   └── infrastructure   JdbcClient repository, file storage
 ├── attendee          done, same shape
-└── conference        Phase 4: controller, repository and one record
+└── conference        done: controller, repository and one record
 ```
 
 Differences from the brief's sketch, all for simplicity:
@@ -87,6 +87,13 @@ The legacy result codes are replaced by HTTP errors that name the field:
 | 100 (added) | Date | 400, with `errors.birthDate` when the date exists but is not accepted |
 | 7 | Insert failed | 409 if the DNI exists, 400 for an unknown type |
 
+### Conference list
+
+- Only signed-in attendees see it, as in the original. Its rows were compared with the legacy query on MySQL 5.7.
+- Rows appear in the order they were added; the original had no defined order. Missing values are blank instead of "null".
+- There is still no screen to create conferences or rooms; see [database.md](database.md#adding-conferences).
+- The "Inscribirme" button was not migrated: it led to an "under construction" page.
+
 ## 3. What happens to the legacy components
 
 Little is copied directly, because the defects are in the control flow. The SQL and the rules are what carry over.
@@ -114,7 +121,7 @@ Each phase is a separate reviewable change and starts with failing tests. The or
 | 1. Speakers (done) | Register, log in, session, log out | Accounts that relied on case-insensitive passwords | R4, R6, S2, S3 covered by tests |
 | 2. Files (done) | Authenticated upload | Existing files need moving to the new folder | S1, size limit and replacement covered |
 | 3. Attendees (done) | Register, log in | Code generation under concurrency | R1, R2 and every legacy result code covered |
-| 4. Conferences | List for signed-in attendees | Dates and times are free text | Same rows as the legacy query |
+| 4. Conferences (done) | List for signed-in attendees | Dates and times are free text | Same rows as the legacy query |
 | 5. Clean-up | Remove `legacy/`, review names and docs | Losing the reference too early | All six capabilities checked end to end |
 
 ## 5. Assumptions and open decisions
@@ -141,6 +148,7 @@ The assumption is what will be built unless you say otherwise.
 | `POST /api/attendees` | Public | Register. JSON body; 201 with `code`, errors as for speakers |
 | `POST /api/attendees/login` | Public | Form fields `username` (the code) and `password`; 204 or 401 |
 | `GET /api/attendees/me` | Attendee | `code`, `firstNames`, `paternalSurname` |
+| `GET /api/conferences` | Attendee | List of `location`, `speaker`, `day`, `startTime`, `endTime` |
 | `POST /api/logout` | Public | 204, also without a session |
 | Anything else | 401 without a session, 403 with the wrong role | |
 

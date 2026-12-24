@@ -53,6 +53,11 @@ export async function currentAttendee() {
     return response.json();
 }
 
+export async function scheduledConferences() {
+    const response = await request('/api/conferences');
+    return response.json();
+}
+
 export function logOut() {
     return send('POST', '/api/logout');
 }

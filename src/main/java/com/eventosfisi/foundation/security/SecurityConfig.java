@@ -52,6 +52,7 @@ class SecurityConfig {
                                 "/webjars/**", "/actuator/health").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/speakers").permitAll()
                         .requestMatchers("/api/speakers/**").hasRole("SPEAKER")
+                        .requestMatchers("/api/conferences").hasRole("ATTENDEE")
                         .anyRequest().authenticated())
                 .logout(logout -> logout
                         .logoutUrl("/api/logout")

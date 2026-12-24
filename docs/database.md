@@ -33,6 +33,16 @@ The three foreign keys and all unique columns are kept.
 
 Unchanged on purpose: `start_time`, `end_time` and `day` stay as text. No original data survives to show their format, so choosing a time type would be a guess.
 
+## Adding conferences
+
+The application only lists them, so rooms and conferences are added with SQL. The speaker must be registered, and its code written with the same upper and lower case.
+
+```sql
+INSERT INTO room (location) VALUES ('Auditorio') RETURNING id;
+INSERT INTO scheduled_conference (room_id, speaker_code, day, start_time, end_time)
+VALUES (1, 'the speaker code', 'Lunes', '09:00', '10:00');
+```
+
 ## Importing existing data
 
 Not implemented, since no original database is known to exist. If one appears, work on copies and:
