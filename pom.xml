@@ -22,6 +22,16 @@
         <java.version>21</java.version>
         <!-- Also part of the asset paths in static/index.html -->
         <bootstrap.version>5.3.8</bootstrap.version>
+
+        <!-- SonarQube Cloud. For a local server:
+             -Dsonar.host.url=http://localhost:9000 -Dsonar.token=... -->
+        <sonar.host.url>https://sonarcloud.io</sonar.host.url>
+        <sonar.organization>cesardl-github</sonar.organization>
+        <sonar.projectKey>cesardl_academic-event-mgmt</sonar.projectKey>
+        <!-- The default is only pom.xml and src/main/java, which leaves out the front end and the SQL. -->
+        <sonar.sources>pom.xml,src/main/java,src/main/resources</sonar.sources>
+        <!-- There is no JavaScript test tooling, so its coverage would always count as 0 %. -->
+        <sonar.coverage.exclusions>src/main/resources/static/**</sonar.coverage.exclusions>
     </properties>
 
     <dependencies>
@@ -97,7 +107,37 @@
 
     <build>
         <finalName>eventos-fisi</finalName>
+        <pluginManagement>
+            <plugins>
+                <!-- Sets the version that "mvn sonar:sonar" uses. -->
+                <plugin>
+                    <groupId>org.sonarsource.scanner.maven</groupId>
+                    <artifactId>sonar-maven-plugin</artifactId>
+                    <version>5.9.0.7382</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
         <plugins>
+            <!-- Test coverage, in target/site/jacoco. Sonar reads its XML report. -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>0.8.16</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>prepare-package</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>

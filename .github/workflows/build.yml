@@ -1,0 +1,78 @@
+name: Build
+
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build, test and SonarQube analysis
+    runs-on: ubuntu-latest
+    env:
+      # Job level so that the Sonar step's "if" can see it. Empty on fork and Dependabot pull requests.
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # full history for Sonar blame and new-code detection
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      # The tests start their own PostgreSQL with Testcontainers, so no service is needed.
+      - name: Build and test
+        run: mvn -B -ntp clean verify
+
+      - name: SonarQube analysis
+        if: env.SONAR_TOKEN != '' && github.ref_type == 'branch'
+        run: mvn -B -ntp sonar:sonar
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: eventos-fisi
+          path: target/eventos-fisi.jar
+          if-no-files-found: error
+
+  release:
+    name: Publish the JAR as a GitHub release
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: eventos-fisi
+
+      - run: gh release create "$GITHUB_REF_NAME" eventos-fisi.jar --verify-tag --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+
+  # Lets Dependabot see transitive dependencies; from pom.xml it only reads the direct ones.
+  dependency-graph:
+    name: Submit dependency graph
+    if: github.event_name == 'push' && github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - uses: advanced-security/maven-dependency-submission-action@a64327a7329c9939cf675e458452febe1894a70c # v6.0.1

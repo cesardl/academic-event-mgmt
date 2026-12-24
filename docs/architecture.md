@@ -40,7 +40,7 @@ Features do not call each other's repositories. The conference list reads speake
 | Health through Spring Boot Actuator | `/actuator/health` already checks the database, so there is no controller to write. |
 | Everything is denied unless listed in `SecurityConfig` | A new endpoint cannot be public by accident, which is how the original upload became anonymous (S1). |
 | Content Security Policy limited to the application's own files | Second line of defence for the unescaped output in S5. Inline scripts and styles do not work, by design. |
-| Database credentials are not in the application | In development they come from `compose.yaml`; elsewhere from environment variables. The JAR has no default password (D2). |
+| Database credentials are not in the application | In development they come from `compose.yaml`, whose container runs independently of the application; elsewhere from environment variables. The JAR has no default password (D2). |
 | Code and identifiers in English, screens in Spanish | The users are the same. Seeded attendee types keep their Spanish text for the same reason. |
 
 ### Security model

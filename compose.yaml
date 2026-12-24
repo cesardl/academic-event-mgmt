@@ -1,7 +1,10 @@
-# Local development database. The credentials are for this container only.
+# Local development database, independent of the application: it keeps running when the application
+# stops, and starts again with Docker. The credentials are for this container only.
 services:
   postgres:
     image: postgres:18.7
+    container_name: eventos-fisi-postgres
+    restart: unless-stopped
     environment:
       POSTGRES_DB: eventos_fisi
       POSTGRES_USER: eventos_fisi
@@ -10,6 +13,11 @@ services:
       - "127.0.0.1:5432:5432"
     volumes:
       - postgres-data:/var/lib/postgresql
+    healthcheck:
+      # Over TCP: while the image creates the database, it only answers on the local socket.
+      test: pg_isready -h 127.0.0.1 -U eventos_fisi -d eventos_fisi
+      interval: 5s
+      retries: 10
 
 volumes:
   postgres-data:

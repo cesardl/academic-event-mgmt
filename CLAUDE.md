@@ -13,13 +13,21 @@ A 2006 university project (academic event management), rebuilt following `.ai/mo
 Docker must be running for both `test` and `spring-boot:run`.
 
 ```bash
-mvn spring-boot:run       # http://localhost:8080, starts PostgreSQL from compose.yaml
+docker compose up -d --wait   # development database: container eventos-fisi-postgres, port 5432
+mvn spring-boot:run       # http://localhost:8080, starts that container if it is stopped and never stops it
 mvn test                  # Testcontainers, independent of compose.yaml
 mvn test -Dtest=DatabaseSchemaTest#attendeeTypeMustExist
-mvn package               # target/eventos-fisi.jar
+mvn verify                # target/eventos-fisi.jar and coverage in target/site/jacoco
+mvn clean verify sonar:sonar -Dsonar.token=...   # SonarQube Cloud; add -Dsonar.host.url=http://localhost:9000 for a local server
 ```
 
 There is no linter.
+
+## CI/CD
+
+`.github/workflows/build.yml` runs `mvn clean verify` and the Sonar analysis on every pull request and push to `master`; pushing a `v*` tag publishes the JAR as a GitHub release. There is no deployment to a server. Actions are pinned by commit, with the version in a comment: change both together. The Sonar step is skipped when the `SONAR_TOKEN` secret is missing.
+
+Sonar settings are properties in `pom.xml`. `sonar.sources` is set there because the default skips `src/main/resources` (front end and SQL).
 
 ## Conventions
 

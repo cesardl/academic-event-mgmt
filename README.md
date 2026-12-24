@@ -1,5 +1,7 @@
 # Eventos FISI
 
+[![Build](https://github.com/cesardl/academic-event-mgmt/actions/workflows/build.yml/badge.svg)](https://github.com/cesardl/academic-event-mgmt/actions/workflows/build.yml) [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=cesardl_academic-event-mgmt&metric=alert_status)](https://sonarcloud.io/dashboard?id=cesardl_academic-event-mgmt) [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=cesardl_academic-event-mgmt&metric=coverage)](https://sonarcloud.io/component_measures?id=cesardl_academic-event-mgmt&metric=coverage)
+
 Academic event management. A 2006 university project that I found in my files and decided to bring back to life, now rebuilt with Spring Boot, PostgreSQL and plain JavaScript.
 
 **What it does:** speakers can register, log in and upload their file, and attendees can register, log in and see the conference list. This is everything that worked in the original application, whose source is in the Git history (commit `8361bb1` and earlier). Its database schema is in `db/`.
@@ -11,19 +13,38 @@ Java 21, Maven and Docker.
 ## Run
 
 ```bash
-mvn spring-boot:run
+git clone https://github.com/cesardl/academic-event-mgmt.git
+cd academic-event-mgmt
+docker compose up -d --wait   # PostgreSQL
+mvn spring-boot:run           # http://localhost:8080
 ```
 
-Then open http://localhost:8080. This also starts PostgreSQL from `compose.yaml` on port 5432.
+### Development database
+
+`compose.yaml` defines one PostgreSQL 18 container, `eventos-fisi-postgres`. It is independent of the application: it keeps running when the application stops, and starts again with Docker. `mvn spring-boot:run` finds it without any settings, and starts it if it is stopped. For an IDE or another client:
+
+| | |
+|---|---|
+| URL | `jdbc:postgresql://localhost:5432/eventos_fisi` |
+| User | `eventos_fisi` |
+| Password | `local-only` (this container only accepts connections from your own computer) |
+
+```bash
+docker exec -it eventos-fisi-postgres psql -U eventos_fisi   # SQL console
+docker compose stop                                          # stop it, keeping the data
+docker compose down -v                                       # delete it with all its data
+```
+
+The application creates and updates the tables when it starts.
 
 ## Test and package
 
 ```bash
 mvn test      # uses its own temporary PostgreSQL container
-mvn package   # target/eventos-fisi.jar
+mvn verify    # also builds target/eventos-fisi.jar and the coverage report in target/site/jacoco
 ```
 
-The packaged application takes its settings from the environment:
+The packaged application (`java -jar target/eventos-fisi.jar`) does not read `compose.yaml`. It takes its settings from the environment:
 
 | Variable | Example |
 |---|---|
@@ -33,6 +54,29 @@ The packaged application takes its settings from the environment:
 | `EVENTOSFISI_UPLOAD_DIR` | `/var/lib/eventos-fisi/uploads` (default: `uploads` in the working directory) |
 
 Back up the upload folder together with the database.
+
+## Code analysis
+
+The Sonar settings are in `pom.xml` and point to [SonarQube Cloud](https://sonarcloud.io/project/overview?id=cesardl_academic-event-mgmt). Pass the token on the command line or in the `SONAR_TOKEN` variable; never write it to a file in the repository.
+
+```bash
+mvn clean verify sonar:sonar -Dsonar.token=<SonarQube Cloud token>
+mvn clean verify sonar:sonar -Dsonar.host.url=http://localhost:9000 -Dsonar.token=<local token>   # local server
+```
+
+The front end is analyzed but left out of the coverage figure, because it has no automated tests.
+
+## CI/CD
+
+GitHub Actions, in `.github/workflows/build.yml`:
+
+| When | What |
+|---|---|
+| Push to `master`, or a pull request | Builds, tests, sends the analysis to Sonar and keeps the JAR as an artifact of the run |
+| Push to `master` | Also submits the dependency graph, so that Dependabot sees transitive dependencies |
+| Push of a tag such as `v2.0.0` | Builds, tests and publishes the JAR as a GitHub release |
+
+The Sonar step needs the `SONAR_TOKEN` repository secret and is skipped without it. Nothing is deployed to a server.
 
 ## Documentation
 
