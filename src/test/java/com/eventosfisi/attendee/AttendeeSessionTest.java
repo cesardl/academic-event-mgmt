@@ -2,9 +2,11 @@ package com.eventosfisi.attendee;
 
 import static com.eventosfisi.Csrf.csrf;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.eventosfisi.IntegrationTest;
@@ -13,10 +15,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 @IntegrationTest
 class AttendeeSessionTest {
@@ -70,6 +74,28 @@ class AttendeeSessionTest {
         logIn(ATTENDEES, "12", "Secreto1").andExpect(status().isNoContent());
     }
 
+    /** The code still identifies the attendee afterwards. */
+    @ParameterizedTest
+    @CsvSource({"AQuispe", "aquispe"})
+    void anAttendeeWithAUsernameCanLogInWithIt(String username) throws Exception {
+        jdbc.sql("UPDATE attendee SET username = 'AQuispe'").update();
+
+        var session = sessionOf(logIn(ATTENDEES, username, "Secreto1").andExpect(status().isNoContent()));
+
+        mvc.perform(get("/api/attendees/me").session(session)).andExpect(jsonPath("$.code").value(12));
+        logIn(ATTENDEES, "12", "Secreto1").andExpect(status().isNoContent());
+        logIn(ATTENDEES, username, "secreto1").andExpect(status().isUnauthorized());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"13", "''"})
+    void aUsernameCannotLookLikeACode(String username) {
+        var update = jdbc.sql("UPDATE attendee SET username = ?").param(username);
+
+        assertThatThrownBy(update::update)
+                .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
     @Test
     void accountsOnlyWorkInTheirOwnLogin() throws Exception {
         logIn(SPEAKERS, "12", "Secreto1").andExpect(status().isUnauthorized());
@@ -86,6 +112,22 @@ class AttendeeSessionTest {
         mvc.perform(get("/api/attendees/me")).andExpect(status().isUnauthorized());
     }
 
+    /** The second account used to replace the first without a warning. */
+    @ParameterizedTest
+    @CsvSource({
+            "/api/speakers,  speakera, Secreto2, /api/attendees, 12,       Secreto1",
+            "/api/attendees, 12,       Secreto1, /api/speakers,  speakera, Secreto2",
+            "/api/speakers,  speakera, Secreto2, /api/speakers,  speakera, Secreto2",
+            "/api/attendees, 12,       Secreto1, /api/attendees, 12,       wrong"})
+    void loginIsRefusedUntilTheCurrentSessionEnds(String accounts, String code, String password,
+            String nextAccounts, String nextCode, String nextPassword) throws Exception {
+        var session = sessionOf(logIn(accounts, code, password));
+
+        mvc.perform(login(nextAccounts, nextCode, nextPassword).session(session)).andExpect(status().isConflict());
+
+        mvc.perform(get(accounts + "/me").session(session)).andExpect(status().isOk());
+    }
+
     @Test
     void logoutEndsTheSession() throws Exception {
         var session = sessionOf(logIn(ATTENDEES, "12", "Secreto1"));
@@ -96,8 +138,11 @@ class AttendeeSessionTest {
     }
 
     private ResultActions logIn(String accounts, String code, String password) throws Exception {
-        return mvc.perform(post(accounts + "/login").with(csrf())
-                .param("username", code).param("password", password));
+        return mvc.perform(login(accounts, code, password));
+    }
+
+    private static MockHttpServletRequestBuilder login(String accounts, String code, String password) {
+        return post(accounts + "/login").with(csrf()).param("username", code).param("password", password);
     }
 
     private static MockHttpSession sessionOf(ResultActions login) {

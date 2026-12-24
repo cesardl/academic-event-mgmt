@@ -7,14 +7,10 @@ export class ApiError extends Error {
     }
 }
 
-/** Returns true when the application and its database respond. */
-export async function isServiceUp() {
-    try {
-        const response = await fetch('/actuator/health');
-        return response.ok;
-    } catch {
-        return false;
-    }
+/** Returns "SPEAKER", "ATTENDEE", or null when nobody is signed in. */
+export async function currentRole() {
+    const response = await request('/api/session');
+    return (await response.json()).role;
 }
 
 /** Returns the new speaker's code and password. */
@@ -53,6 +49,12 @@ export async function currentAttendee() {
     return response.json();
 }
 
+/** Returns what anyone can see of the conferences from today on. */
+export async function upcomingEvents() {
+    const response = await request('/api/conferences/upcoming');
+    return response.json();
+}
+
 export async function scheduledConferences() {
     const response = await request('/api/conferences');
     return response.json();
@@ -60,6 +62,12 @@ export async function scheduledConferences() {
 
 export function logOut() {
     return send('POST', '/api/logout');
+}
+
+/** Returns the content of the speaker's current file. */
+export async function downloadSpeakerFile() {
+    const response = await request('/api/speakers/me/file');
+    return response.blob();
 }
 
 /** Replaces the speaker's previous file. */

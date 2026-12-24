@@ -1,4 +1,5 @@
 import { startRouter } from './router.js';
+import { startSession } from './session.js';
 import { attendeeLoginView } from './views/attendee/login.js';
 import { attendeePanelView } from './views/attendee/panel.js';
 import { registerAttendeeView } from './views/attendee/register.js';
@@ -18,4 +19,4 @@ const routes = {
     '/ponentes/registro': registerSpeakerView,
 };
 
-startRouter(document.getElementById('view'), routes, notFoundView);
+startSession(startRouter(document.getElementById('view'), routes, notFoundView));

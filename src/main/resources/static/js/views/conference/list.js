@@ -1,11 +1,13 @@
 import { scheduledConferences } from '../../api.js';
+import { formatDate } from '../../date.js';
 
 const COLUMNS = [
-    ['Lugar', 'location'],
-    ['Expositor', 'speaker'],
-    ['Día', 'day'],
-    ['Hora de inicio', 'startTime'],
-    ['Hora de fin', 'endTime'],
+    ['Evento', conference => conference.title],
+    ['Lugar', conference => conference.location],
+    ['Expositor', conference => conference.speaker],
+    ['Día', ({ date, day }) => date ? formatDate(date) : day],
+    ['Hora de inicio', conference => conference.startTime],
+    ['Hora de fin', conference => conference.endTime],
 ];
 
 /** Fills an element with the conference list, or with the reason why there is none. */
@@ -32,8 +34,8 @@ export async function showConferences(element) {
     const body = element.querySelector('tbody');
     for (const conference of conferences) {
         const row = body.insertRow();
-        for (const [, property] of COLUMNS) {
-            row.insertCell().textContent = conference[property] ?? '';
+        for (const [, valueOf] of COLUMNS) {
+            row.insertCell().textContent = valueOf(conference) ?? '';
         }
     }
 }

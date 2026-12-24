@@ -28,7 +28,7 @@ jobs:
           java-version: '21'
           cache: maven
 
-      # The tests start their own PostgreSQL with Testcontainers, so no service is needed.
+      # The tests start their own PostgreSQL and SFTP server with Testcontainers, so no service is needed.
       - name: Build and test
         run: mvn -B -ntp clean verify
 

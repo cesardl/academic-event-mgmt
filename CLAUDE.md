@@ -10,11 +10,11 @@ A 2006 university project (academic event management), rebuilt following `.ai/mo
 
 ## Commands
 
-Docker must be running for both `test` and `spring-boot:run`.
+Docker must be running for both `test` and `spring-boot:run`. Compose and the application need a `.env`: copy `.env.example`.
 
 ```bash
-docker compose up -d --wait   # development database: container eventos-fisi-postgres, port 5432
-mvn spring-boot:run       # http://localhost:8080, starts that container if it is stopped and never stops it
+docker compose up -d --wait   # development database and SFTP server: eventos-fisi-postgres (5432), eventos-fisi-sftp (2222)
+mvn spring-boot:run       # http://localhost:8080, starts those containers if needed and never stops them
 mvn test                  # Testcontainers, independent of compose.yaml
 mvn test -Dtest=DatabaseSchemaTest#attendeeTypeMustExist
 mvn verify                # target/eventos-fisi.jar and coverage in target/site/jacoco
@@ -31,19 +31,19 @@ Sonar settings are properties in `pom.xml`. `sonar.sources` is set there because
 
 ## Conventions
 
-- TDD: write the failing test first. Integration tests use `@IntegrationTest` (whole application, real PostgreSQL, rolled back after each test). No H2.
+- TDD: write the failing test first. Integration tests use `@IntegrationTest` (whole application, real PostgreSQL and SFTP server; the database is rolled back after each test, the files are not). No H2.
 - Code, comments, database names and docs in English; text shown to users in Spanish.
-- SQL through `JdbcClient`, no JPA. Schema changes go in a new Flyway migration.
+- SQL through `JdbcClient`, no JPA. Schema changes go in a new Flyway migration. `db/sample-data.sql` is development data loaded by hand, never a migration; `SampleDataTest` checks that it still fits the schema and can be loaded twice. Its passwords are stored as bcrypt hashes.
 - `SecurityConfig` denies every path it does not list, so new public endpoints and static folders must be added there.
 - No Node tooling. The CSP blocks inline scripts and styles, and views must insert data with `textContent`.
 - The Bootstrap version appears in both `pom.xml` and `static/index.html`; a test checks that they agree.
 - Login and logout are Spring Security filters configured in `SecurityConfig`, not controllers. Speakers and attendees are separate accounts with one filter chain each: `/api/attendees/**` has its own, and the main chain covers everything else. `SpeakerLoginService` and `AttendeeLoginService` supply the accounts, and re-hash imported `{noop}` passwords on login.
 - In tests use `com.eventosfisi.Csrf.csrf()`, not the one from Spring Security, which alters the application context that all tests share.
-- SPA: a view is a function that fills an element, registered in `js/app.js`. All requests go through `js/api.js` (it adds the CSRF header), forms through `js/form.js`, and pages that need a session through `js/session.js`.
-- Speaker files live outside the database, in `eventosfisi.upload-dir` (`uploads/` in development, `target/test-uploads` in tests). Never build a path from a client file name.
+- SPA: a view is a function that fills an element, registered in `js/app.js`. All requests go through `js/api.js` (it adds the CSRF header), forms through `js/form.js`, and everything about the session through `js/session.js`. Mark an element with `data-for` (`NONE`, `SPEAKER`, `ATTENDEE` or `USER`) to show it only to them.
+- Speaker files live on the SFTP server, behind the interface `SpeakerFileStorage`. Never build a path from a client file name, and never log SFTP credentials. The image digest appears in both `compose.yaml` and `IntegrationTest`.
 - Validation messages reach users, so the locale is fixed to Spanish.
-- Speaker codes ignore case: look them up with `lower(code)`.
+- Speaker codes and attendee usernames ignore case: look them up with `lower(...)`.
 
 ## The original application
 
-Servlet/JSP and MySQL, removed after its replacement was checked. Read it in the Git history: `git ls-tree -r --name-only 8361bb1`, then `git show 8361bb1:<path>`. Only the schema remains, in `db/`. It is a reconstruction from the queries, not an authority, and it starts with `DROP SCHEMA`.
+Servlet/JSP and MySQL, removed after its replacement was checked. Read it in the Git history: `git ls-tree -r --name-only 8361bb1`, then `git show 8361bb1:<path>`. Only the MySQL schema remains, `db/eventos_fisi_schema.sql`. It is a reconstruction from the queries, not an authority, and it starts with `DROP SCHEMA`.

@@ -1,6 +1,7 @@
 /**
  * Shows the view that matches the address after "#". A view is a function that receives an empty
- * element and fills it. Views insert data with textContent, never innerHTML.
+ * element and fills it. Views insert data with textContent, never innerHTML. Returns a function that
+ * shows the current view again.
  */
 export function startRouter(container, routes, notFoundView) {
     function render() {
@@ -18,4 +19,5 @@ export function startRouter(container, routes, notFoundView) {
         container.focus();
     });
     render();
+    return render;
 }

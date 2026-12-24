@@ -14,11 +14,16 @@
     <div class="container">
         <a class="navbar-brand" href="#/">Eventos FISI</a>
         <nav class="navbar-nav me-auto">
-            <a class="nav-link" href="#/asistentes/panel">Asistentes</a>
-            <a class="nav-link" href="#/ponentes/panel">Ponentes</a>
+            <a class="nav-link" data-for="NONE" href="#/asistentes/ingreso">Asistentes</a>
+            <a class="nav-link" data-for="NONE" href="#/ponentes/ingreso">Ponentes</a>
+            <a class="nav-link" data-for="ATTENDEE" href="#/asistentes/panel">Conferencias</a>
+            <a class="nav-link" data-for="SPEAKER" href="#/ponentes/panel">Mi ponencia</a>
         </nav>
+        <span id="user" class="navbar-text me-3" data-for="USER"></span>
+        <button id="log-out" type="button" class="btn btn-outline-light btn-sm text-nowrap" data-for="USER">Cerrar sesión</button>
     </div>
 </header>
+<p id="session-error" role="alert" class="container text-danger mb-0"></p>
 <main id="view" class="container py-4" tabindex="-1"></main>
 <noscript><p class="container">Esta aplicación necesita JavaScript.</p></noscript>
 </body>

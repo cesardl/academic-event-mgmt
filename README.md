@@ -4,7 +4,7 @@
 
 Academic event management. A 2006 university project that I found in my files and decided to bring back to life, now rebuilt with Spring Boot, PostgreSQL and plain JavaScript.
 
-**What it does:** speakers can register, log in and upload their file, and attendees can register, log in and see the conference list. This is everything that worked in the original application, whose source is in the Git history (commit `8361bb1` and earlier). Its database schema is in `db/`.
+**What it does:** the landing page shows the upcoming events. Speakers can register, log in, and upload and download their file, and attendees can register, log in and see the complete conference list. This covers everything that worked in the original application, whose source is in the Git history (commit `8361bb1` and earlier). Its database schema is `db/eventos_fisi_schema.sql`.
 
 ## Requirements
 
@@ -15,13 +15,16 @@ Java 21, Maven and Docker.
 ```bash
 git clone https://github.com/cesardl/academic-event-mgmt.git
 cd academic-event-mgmt
-docker compose up -d --wait   # PostgreSQL
+cp .env.example .env          # local settings
+docker compose up -d --wait   # PostgreSQL and the file server
 mvn spring-boot:run           # http://localhost:8080
 ```
 
+`compose.yaml` defines both containers. They are independent of the application: they keep running when it stops, and start again with Docker.
+
 ### Development database
 
-`compose.yaml` defines one PostgreSQL 18 container, `eventos-fisi-postgres`. It is independent of the application: it keeps running when the application stops, and starts again with Docker. `mvn spring-boot:run` finds it without any settings, and starts it if it is stopped. For an IDE or another client:
+PostgreSQL 18, in the container `eventos-fisi-postgres`. `mvn spring-boot:run` finds it without any settings. For an IDE or another client:
 
 | | |
 |---|---|
@@ -31,29 +34,54 @@ mvn spring-boot:run           # http://localhost:8080
 
 ```bash
 docker exec -it eventos-fisi-postgres psql -U eventos_fisi   # SQL console
-docker compose stop                                          # stop it, keeping the data
-docker compose down -v                                       # delete it with all its data
+docker compose stop                                          # stop both containers, keeping the data
+docker compose down -v                                       # delete both with all their data
 ```
 
-The application creates and updates the tables when it starts.
+The application creates and updates the tables when it starts. They are empty except for the attendee types. To add fictitious speakers, attendees and events, start the application once and run `db/sample-data.sql`, from your database client or with:
+
+```bash
+docker exec -i eventos-fisi-postgres psql -U eventos_fisi -1 -v ON_ERROR_STOP=1 < db/sample-data.sql
+```
+
+In PowerShell, which has no `<`, write that command between quotes after `cmd /c`. The accounts and their passwords are listed at the top of the file. It is for local databases only. Load it again whenever the sample events are in the past: it moves them to new dates and leaves existing accounts alone.
+
+### File server
+
+An SFTP server ([atmoz/sftp](https://github.com/atmoz/sftp)), in the container `eventos-fisi-sftp`. The user, password and port come from `.env`. Files are kept in the volume `speaker-files`, so they survive if the container is deleted and created again. Other containers reach it as `sftp:22`; port 2222 only accepts connections from your own computer.
+
+```bash
+docker exec eventos-fisi-sftp ls -l /home/eventos_fisi/files   # list the files
+```
 
 ## Test and package
 
 ```bash
-mvn test      # uses its own temporary PostgreSQL container
+mvn test      # uses its own temporary PostgreSQL and SFTP containers
 mvn verify    # also builds target/eventos-fisi.jar and the coverage report in target/site/jacoco
 ```
 
-The packaged application (`java -jar target/eventos-fisi.jar`) does not read `compose.yaml`. It takes its settings from the environment:
+The packaged application (`java -jar target/eventos-fisi.jar`) does not read `compose.yaml`. It takes its settings from environment variables:
 
 | Variable | Example |
 |---|---|
 | `SPRING_DATASOURCE_URL` | `jdbc:postgresql://localhost:5432/eventos_fisi` |
 | `SPRING_DATASOURCE_USERNAME` | `eventos_fisi` |
 | `SPRING_DATASOURCE_PASSWORD` | |
-| `EVENTOSFISI_UPLOAD_DIR` | `/var/lib/eventos-fisi/uploads` (default: `uploads` in the working directory) |
+| `SFTP_HOST`, `SFTP_PORT` | `sftp`, `22` (default: `localhost`, `2222`) |
+| `SFTP_USERNAME`, `SFTP_PASSWORD` | |
 
-Back up the upload folder together with the database.
+Speaker files go to the folder `files` of that SFTP server, never to the disk of the application. Back them up together with the database.
+
+### Everything in Docker
+
+The profile `app` adds the application as a third container. It uses port 8080, so stop any other copy first.
+
+```bash
+mvn package                                      # builds the JAR that goes into the image
+docker compose --profile app up -d --build --wait
+docker compose --profile app down                # deletes the containers and keeps the data
+```
 
 ## Code analysis
 

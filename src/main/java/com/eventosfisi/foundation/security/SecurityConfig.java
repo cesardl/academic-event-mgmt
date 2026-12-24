@@ -16,11 +16,13 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AuthenticationEntryPointFailureHandler;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
 
 /**
  * Everything needs a session unless it is listed here. Speakers and attendees are separate accounts,
- * so each kind has its own filter chain with its own login. They share the session and the logout.
+ * so each kind has its own filter chain with its own login. They share the logout and the session,
+ * which holds one account until it ends.
  */
 @Configuration(proxyBeanMethods = false)
 class SecurityConfig {
@@ -48,8 +50,9 @@ class SecurityConfig {
         http
                 .authorizeHttpRequests(requests -> requests
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                        .requestMatchers(HttpMethod.GET, "/", "/index.html", "/css/**", "/js/**",
-                                "/webjars/**", "/actuator/health").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/", "/index.html", "/css/**", "/js/**", "/img/**",
+                                "/webjars/**", "/actuator/health", "/api/session",
+                                "/api/conferences/upcoming").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/speakers").permitAll()
                         .requestMatchers("/api/speakers/**").hasRole("SPEAKER")
                         .requestMatchers("/api/conferences").hasRole("ATTENDEE")
@@ -65,6 +68,7 @@ class SecurityConfig {
         var unauthorized = new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED);
         return http
                 .userDetailsService(accounts)
+                .addFilterBefore(new ActiveSessionLoginFilter(loginPath), UsernamePasswordAuthenticationFilter.class)
                 .formLogin(login -> login
                         .loginProcessingUrl(loginPath)
                         .successHandler((request, response, authentication) ->

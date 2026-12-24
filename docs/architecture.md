@@ -10,20 +10,20 @@ One Spring Boot application, one PostgreSQL database, packages by feature. Packa
 com.eventosfisi
 ├── EventosFisiApplication
 ├── foundation
-│   ├── security      SecurityConfig: public paths, login, logout, roles
+│   ├── security      SecurityConfig: public paths, login, logout, roles; current session
 │   └── web           API error format
 ├── speaker           done
 │   ├── api           REST controller
 │   ├── application   registration, credential generation, account lookup for login, file rules
-│   └── infrastructure   JdbcClient repository, file storage
+│   └── infrastructure   JdbcClient repository, SFTP file storage
 ├── attendee          done, same shape
-└── conference        done: controller, repository and one record
+└── conference        done: controller, repository and one record per list
 ```
 
 Differences from the brief's sketch, all for simplicity:
 
 - **No `domain` package until a rule needs one.** The rules so far are field limits, declared on the registration records, and code generation, which belongs in SQL to be safe under concurrency.
-- **`conference` stays flat.** It is one read-only query; four sub-packages would hold one class each.
+- **`conference` stays flat.** It is two read-only queries; four sub-packages would hold one class each.
 - **No `foundation/config` or `foundation/exception`** until something belongs there.
 
 Features do not call each other's repositories. The conference list reads speaker names through its own SQL join, as the original does.
@@ -35,6 +35,8 @@ Features do not call each other's repositories. The conference list reads speake
 | The original application is removed | All six capabilities were checked in the new one first. Its source stays in the Git history: commit `8361bb1` and earlier. Its MySQL schema stays in `db/`. |
 | Executable JAR with embedded Tomcat | One command to run. A WAR would only help if an external server were required. |
 | Repositories are concrete classes using `JdbcClient` | Each would have a single implementation. Services receive them by constructor, so Dependency Inversion can still be introduced where a real boundary appears. |
+| Speaker files behind the interface `SpeakerFileStorage` | Here there is a real boundary: another server and a client library. The speaker rules own the interface, and only `SftpSpeakerFileStorage` knows about SFTP. |
+| JSch as the SFTP client | One JAR without dependencies. Spring Integration would bring a messaging framework for three operations. |
 | Hash routes in the SPA (`#/…`) | The server needs no fallback rule for deep links. The cost is a `#` in addresses. |
 | Bootstrap 5.3.8 as a WebJar | Version pinned in Maven, served locally, no Node tooling and no CDN. The version also appears in `index.html`; a test fails if the two differ. |
 | Health through Spring Boot Actuator | `/actuator/health` already checks the database, so there is no controller to write. |
@@ -46,7 +48,9 @@ Features do not call each other's repositories. The conference list reads speake
 ### Security model
 
 - Server-side session with roles `SPEAKER` and `ATTENDEE`. No JWT.
-- Speakers and attendees are separate accounts, so each has its own login address and filter chain. One browser session holds one of them at a time.
+- Speakers and attendees are separate accounts, so each has its own login address and filter chain. One browser session holds one of them at a time, and a login is refused until that session ends.
+- All tabs of a browser share the session, so logging out in one ends it in all, and the others update themselves (`js/session.js`). Different browsers have independent sessions, also for the same account.
+- The pages show each kind of user only their own options, and both logins to anonymous visitors. That is presentation: `SecurityConfig` decides who can call each endpoint.
 - Spring Security handles login and logout, so there is no controller for them.
 - Sessions end after 30 minutes without activity.
 - CSRF: the token arrives in the `XSRF-TOKEN` cookie, and `js/api.js` returns it in the `X-XSRF-TOKEN` header. Logging out deletes the cookie, so `api.js` gets a new one when it is missing.
@@ -64,15 +68,20 @@ Features do not call each other's repositories. The conference list reads speake
 
 ### Speaker files
 
-- One file per speaker, up to 512 KB: PDF, PPT, PPTX, DOC or DOCX. A new upload replaces the previous file and deletes it from disk; the original left it there.
+- One file per speaker, up to 512 KB: PDF, PPT, PPTX, DOC or DOCX. A new upload replaces the previous file and deletes it; the original left it on disk.
 - The type is checked by extension and by the first bytes of the content. Any ZIP file renamed to `.docx` or `.pptx` still passes, which is acceptable while the server never opens the files.
-- Files are stored in `eventosfisi.upload-dir` under generated names (S1), so speakers no longer overwrite each other's. The folder is never served over HTTP.
+- Files are stored on an SFTP server, in its own container and volume, under generated names (S1), so speakers no longer overwrite each other's. Nothing is kept on the disk of the application.
+- A speaker downloads their own file through the application, always as an attachment. The original had no download.
+- When the SFTP server fails, the answer is 503 after at most 5 seconds without a connection, and the previous file stays.
+- Each operation opens its own connection. Use a pool if uploads become frequent.
+- The application does not check the key of the SFTP server. That is acceptable on `localhost` or a private Docker network, and must change before using a server across any other network.
 - The new file is written first, then the database, then the old file is deleted. A failure can leave an unused file behind, but never a reference to a missing one.
-- As in the original, there is no download. Organizers find a file through `speaker.stored_file_name`.
+- Organizers find a file through `speaker.stored_file_name`.
 
 ### Attendee rules
 
 - The code is the highest one plus one, starting at 1. The database calculates it while inserting, and a registration that loses a race tries again, so codes are unique and consecutive (R2).
+- An attendee can also have a username, accepted at login in place of the code and in any case. Registration does not ask for it, so for now only the sample data has them.
 - DNI, first names, paternal surname, password, birth date, sex and type are required. The original stored blanks, and even accepted a blank password.
 - The attendee chooses the password: up to 20 characters as before, and now at least 8. Imported shorter ones keep working.
 - The birth date must exist, be in the past and not be before 1930 (R1).
@@ -87,10 +96,11 @@ The legacy result codes are replaced by HTTP errors that name the field:
 | 100 (added) | Date | 400, with `errors.birthDate` when the date exists but is not accepted |
 | 7 | Insert failed | 409 if the DNI exists, 400 for an unknown type |
 
-### Conference list
+### Conferences and upcoming events
 
-- Only signed-in attendees see it, as in the original. Its rows were compared with the legacy query on MySQL 5.7.
-- Rows appear in the order they were added; the original had no defined order. Missing values are blank instead of "null".
+- The landing page shows every conference from today on as a card, to anyone: title, description, date, time and place. "Today" is the date in Lima. All cards share one placeholder image.
+- Only signed-in attendees see the complete list, with the speakers and also past or undated conferences, as in the original. Its rows were compared with the legacy query on MySQL 5.7.
+- Both are ordered by date and time, and undated conferences come last; the original had no defined order. Missing values are blank instead of "null".
 - There is still no screen to create conferences or rooms; see [database.md](database.md#adding-conferences).
 - The "Inscribirme" button was not migrated: it led to an "under construction" page.
 
@@ -121,7 +131,7 @@ Each phase is a separate reviewable change and starts with failing tests. The or
 | 1. Speakers (done) | Register, log in, session, log out | Accounts that relied on case-insensitive passwords | R4, R6, S2, S3 covered by tests |
 | 2. Files (done) | Authenticated upload | Existing files need moving to the new folder | S1, size limit and replacement covered |
 | 3. Attendees (done) | Register, log in | Code generation under concurrency | R1, R2 and every legacy result code covered |
-| 4. Conferences (done) | List for signed-in attendees | Dates and times are free text | Same rows as the legacy query |
+| 4. Conferences (done) | List for signed-in attendees | Dates and times were free text | Same rows as the legacy query |
 | 5. Clean-up (done) | Original application removed, names and docs reviewed | Losing the reference too early | All six capabilities checked end to end |
 
 ## 5. Assumptions and open decisions
@@ -137,17 +147,20 @@ Each phase is a separate reviewable change and starts with failing tests. The or
 | Method and path | Access | Purpose |
 |---|---|---|
 | `GET /actuator/health` | Public | `{"status":"UP"}`; status 503 when the database is unreachable |
-| `GET /`, `/css/**`, `/js/**`, `/webjars/**` | Public | The SPA |
+| `GET /`, `/css/**`, `/js/**`, `/img/**`, `/webjars/**` | Public | The SPA |
+| `GET /api/session` | Public | `role`: `SPEAKER`, `ATTENDEE` or null |
 | `POST /api/speakers` | Public | Register. JSON body; 201 with `code` and `password`, 400 with `errors` per field, 409 if the DNI exists |
-| `POST /api/speakers/login` | Public | Form fields `username` (the code) and `password`; 204 or 401 |
+| `POST /api/speakers/login` | Public | Form fields `username` (the code) and `password`; 204, 401, or 409 if the browser already has a session of either kind |
 | `GET /api/speakers/me` | Speaker | `code`, `firstNames`, `paternalSurname`, `fileName` |
 | `PUT /api/speakers/me/file` | Speaker | Multipart part `file`; 204, 400 with the reason in `detail`, or 413 above 1 MB |
+| `GET /api/speakers/me/file` | Speaker | The speaker's own file as an attachment; 404 if there is none |
 | `GET /api/attendees/types` | Public | List of `id` and `description` |
 | `POST /api/attendees` | Public | Register. JSON body; 201 with `code`, errors as for speakers |
-| `POST /api/attendees/login` | Public | Form fields `username` (the code) and `password`; 204 or 401 |
+| `POST /api/attendees/login` | Public | As for speakers; `username` is the code or the username |
 | `GET /api/attendees/me` | Attendee | `code`, `firstNames`, `paternalSurname` |
-| `GET /api/conferences` | Attendee | List of `location`, `speaker`, `day`, `startTime`, `endTime` |
+| `GET /api/conferences/upcoming` | Public | List of `title`, `description`, `date`, `startTime`, `endTime`, `location` |
+| `GET /api/conferences` | Attendee | List of `title`, `location`, `speaker`, `date`, `day`, `startTime`, `endTime` |
 | `POST /api/logout` | Public | 204, also without a session |
 | Anything else | 401 without a session, 403 with the wrong role | |
 
-Every `POST` and `PUT` needs the CSRF header, or answers 403. Errors with a body use problem details (RFC 9457).
+Both file endpoints answer 503 when the SFTP server is not available. Every `POST` and `PUT` needs the CSRF header, or answers 403. Errors with a body use problem details (RFC 9457).

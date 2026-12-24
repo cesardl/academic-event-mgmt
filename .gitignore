@@ -27,4 +27,4 @@ nbdist/
 *.bak
 
 ### Eventos FISI ###
-/uploads/
+.env

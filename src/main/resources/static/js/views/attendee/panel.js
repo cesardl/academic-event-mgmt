@@ -1,5 +1,5 @@
 import { currentAttendee } from '../../api.js';
-import { addLogOut, loadUser } from '../../session.js';
+import { loadUser } from '../../session.js';
 import { showConferences } from '../conference/list.js';
 
 const LOGIN = '/asistentes/ingreso';
@@ -17,6 +17,5 @@ export async function attendeePanelView(content) {
         <div id="conferences" class="mb-4">Cargando…</div>`;
     content.querySelector('#attendee').textContent =
         `${attendee.firstNames ?? ''} ${attendee.paternalSurname ?? ''}`;
-    addLogOut(content, LOGIN);
     await showConferences(content.querySelector('#conferences'));
 }

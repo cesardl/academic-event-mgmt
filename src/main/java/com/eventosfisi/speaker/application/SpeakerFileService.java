@@ -1,11 +1,11 @@
 package com.eventosfisi.speaker.application;
 
-import com.eventosfisi.speaker.infrastructure.SpeakerFileStorage;
 import com.eventosfisi.speaker.infrastructure.SpeakerRepository;
 import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 
 /** Each speaker has one file; a new one replaces it. */
@@ -46,6 +46,12 @@ public class SpeakerFileService {
             storage.delete(storedName);
             throw exception;
         }
+    }
+
+    /** Returns empty when the speaker has not uploaded a file, or the storage no longer has it. */
+    public Optional<SpeakerFile> currentFile(String speakerCode) {
+        return speakers.findFile(speakerCode).flatMap(file -> storage.read(file.storedName())
+                .map(content -> new SpeakerFile(file.name(), content)));
     }
 
     private static void validate(String name, String extension, byte[] content) {

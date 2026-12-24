@@ -22,7 +22,7 @@ class ConferenceListTest {
     private JdbcClient jdbc;
 
     @Test
-    void listsConferencesWithTheirRoomAndSpeakerInTheOrderAdded() throws Exception {
+    void listsConferencesWithTheirRoomAndSpeakerByDateAndThoseWithoutOneLast() throws Exception {
         jdbc.sql("""
                 INSERT INTO room (id, location) VALUES (101, 'Auditorio'), (102, 'Aula 1'), (103, 'Unused')
                 """).update();
@@ -33,19 +33,20 @@ class ConferenceListTest {
                        ('speakerb', '00000002', 'Luis', 'Soto', NULL, '{noop}test', DATE '1980-05-09', 'M')
                 """).update();
         jdbc.sql("""
-                INSERT INTO scheduled_conference (id, start_time, end_time, day, speaker_code, room_id)
-                VALUES (202, '10:00', '11:00', 'Martes', 'speakerb', 101),
-                       (201, '09:00', '10:00', 'Lunes', 'speakera', 102),
-                       (203, NULL, NULL, NULL, 'speakera', 101)
+                INSERT INTO scheduled_conference (id, title, event_date, start_time, end_time, day, speaker_code,
+                    room_id)
+                VALUES (202, NULL, NULL, '10:00', '11:00', 'Martes', 'speakerb', 101),
+                       (204, 'Pruebas', DATE '2006-11-20', '09:00', '10:00', NULL, 'speakera', 102),
+                       (203, NULL, NULL, NULL, NULL, NULL, 'speakera', 101)
                 """).update();
 
         list("ATTENDEE").andExpect(status().isOk()).andExpect(content().json("""
-                [{"location": "Aula 1", "speaker": "Ana Quispe Rojas",
-                  "day": "Lunes", "startTime": "09:00", "endTime": "10:00"},
-                 {"location": "Auditorio", "speaker": "Luis Soto",
-                  "day": "Martes", "startTime": "10:00", "endTime": "11:00"},
-                 {"location": "Auditorio", "speaker": "Ana Quispe Rojas",
-                  "day": null, "startTime": null, "endTime": null}]
+                [{"title": "Pruebas", "location": "Aula 1", "speaker": "Ana Quispe Rojas",
+                  "date": "2006-11-20", "day": null, "startTime": "09:00", "endTime": "10:00"},
+                 {"title": null, "location": "Auditorio", "speaker": "Luis Soto",
+                  "date": null, "day": "Martes", "startTime": "10:00", "endTime": "11:00"},
+                 {"title": null, "location": "Auditorio", "speaker": "Ana Quispe Rojas",
+                  "date": null, "day": null, "startTime": null, "endTime": null}]
                 """, JsonCompareMode.STRICT));
     }
 

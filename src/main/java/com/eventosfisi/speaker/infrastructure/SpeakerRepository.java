@@ -70,6 +70,18 @@ public class SpeakerRepository {
                 .params(fileName, storedFileName, code).query(String.class).optional();
     }
 
+    public Optional<FileNames> findFile(String code) {
+        return jdbc.sql("""
+                SELECT file_name AS name, stored_file_name AS stored_name FROM speaker
+                WHERE code = ? AND stored_file_name IS NOT NULL
+                """)
+                .param(code).query(FileNames.class).optional();
+    }
+
+    /** The name the speaker gave to the file, and the one it has in the storage. */
+    public record FileNames(String name, String storedName) {
+    }
+
     public record Account(String code, String encodedPassword) {
     }
 }

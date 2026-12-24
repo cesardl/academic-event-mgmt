@@ -51,9 +51,15 @@ public class AttendeeRepository {
                 .query(Integer.class).optional();
     }
 
-    public Optional<String> findEncodedPassword(int code) {
-        return jdbc.sql("SELECT encoded_password FROM attendee WHERE code = ?")
-                .param(code).query(String.class).optional();
+    public Optional<Account> findAccountByCode(int code) {
+        return jdbc.sql("SELECT code, encoded_password FROM attendee WHERE code = ?")
+                .param(code).query(Account.class).optional();
+    }
+
+    /** Ignores case, like the codes of speakers. */
+    public Optional<Account> findAccountByUsername(String username) {
+        return jdbc.sql("SELECT code, encoded_password FROM attendee WHERE lower(username) = lower(?)")
+                .param(username).query(Account.class).optional();
     }
 
     public void updatePassword(int code, String encodedPassword) {
@@ -69,5 +75,8 @@ public class AttendeeRepository {
     public List<AttendeeType> types() {
         return jdbc.sql("SELECT id, description FROM attendee_type ORDER BY id")
                 .query(AttendeeType.class).list();
+    }
+
+    public record Account(int code, String encodedPassword) {
     }
 }
