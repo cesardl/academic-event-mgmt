@@ -25,7 +25,7 @@ There is no linter.
 
 ## CI/CD
 
-`.github/workflows/build.yml` runs `mvn clean verify` and the Sonar analysis on every pull request and push to `master`; pushing a `v*` tag publishes the JAR as a GitHub release. There is no deployment to a server. Actions are pinned by commit, with the version in a comment: change both together. The Sonar step is skipped when the `SONAR_TOKEN` secret is missing.
+`.github/workflows/build.yml` runs `mvn clean verify` and the Sonar analysis on every pull request and push to `main`; pushing a `v*` tag publishes the JAR as a GitHub release. There is no deployment to a server. Actions are pinned by commit, with the version in a comment: change both together. The Sonar step is skipped when the `SONAR_TOKEN` secret is missing.
 
 Sonar settings are properties in `pom.xml`. `sonar.sources` is set there because the default skips `src/main/resources` (front end and SQL).
 

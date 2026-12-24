@@ -72,8 +72,8 @@ GitHub Actions, in `.github/workflows/build.yml`:
 
 | When | What |
 |---|---|
-| Push to `master`, or a pull request | Builds, tests, sends the analysis to Sonar and keeps the JAR as an artifact of the run |
-| Push to `master` | Also submits the dependency graph, so that Dependabot sees transitive dependencies |
+| Push to `main`, or a pull request | Builds, tests, sends the analysis to Sonar and keeps the JAR as an artifact of the run |
+| Push to `main` | Also submits the dependency graph, so that Dependabot sees transitive dependencies |
 | Push of a tag such as `v2.0.0` | Builds, tests and publishes the JAR as a GitHub release |
 
 The Sonar step needs the `SONAR_TOKEN` repository secret and is skipped without it. Nothing is deployed to a server.
