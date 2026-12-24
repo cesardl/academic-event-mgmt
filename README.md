@@ -73,6 +73,16 @@ The packaged application (`java -jar target/eventos-fisi.jar`) does not read `co
 
 Speaker files go to the folder `files` of that SFTP server, never to the disk of the application. Back them up together with the database.
 
+### Everything in Docker
+
+The profile `app` adds the application as a third container. It uses port 8080, so stop any other copy first.
+
+```bash
+mvn package                                      # builds the JAR that goes into the image
+docker compose --profile app up -d --build --wait
+docker compose --profile app down                # deletes the containers and keeps the data
+```
+
 ## Code analysis
 
 The Sonar settings are in `pom.xml` and point to [SonarQube Cloud](https://sonarcloud.io/project/overview?id=cesardl_academic-event-mgmt). Pass the token on the command line or in the `SONAR_TOKEN` variable; never write it to a file in the repository.

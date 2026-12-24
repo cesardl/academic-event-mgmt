@@ -44,6 +44,33 @@ services:
       start_period: 1m
       start_interval: 1s
 
+  # The packaged application, for running everything in Docker:
+  #   mvn package && docker compose --profile app up -d --build --wait
+  app:
+    profiles: [app]
+    build: .
+    container_name: eventos-fisi-app
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/eventos_fisi
+      SPRING_DATASOURCE_USERNAME: eventos_fisi
+      SPRING_DATASOURCE_PASSWORD: local-only
+      SFTP_HOST: sftp
+      SFTP_PORT: 22
+      SFTP_USERNAME: ${SFTP_USERNAME}
+      SFTP_PASSWORD: ${SFTP_PASSWORD}
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: curl -fs http://127.0.0.1:8080/actuator/health
+      start_period: 1m
+      start_interval: 1s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      sftp:
+        condition: service_healthy
+
 volumes:
   postgres-data:
   speaker-files:
