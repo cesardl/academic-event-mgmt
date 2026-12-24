@@ -32,7 +32,7 @@ Features do not call each other's repositories. The conference list reads speake
 
 | Decision | Reason and trade-off |
 |---|---|
-| The original application moves to `legacy/`, with its own `pom.xml` | It uses `javax.servlet` and cannot compile next to Spring Boot 4. In its own folder it still builds and runs for comparison. `git mv` keeps the history. |
+| The original application is removed | All six capabilities were checked in the new one first. Its source stays in the Git history: commit `8361bb1` and earlier. Its MySQL schema stays in `db/`. |
 | Executable JAR with embedded Tomcat | One command to run. A WAR would only help if an external server were required. |
 | Repositories are concrete classes using `JdbcClient` | Each would have a single implementation. Services receive them by constructor, so Dependency Inversion can still be introduced where a real boundary appears. |
 | Hash routes in the SPA (`#/…`) | The server needs no fallback rule for deep links. The cost is a `#` in addresses. |
@@ -94,9 +94,9 @@ The legacy result codes are replaced by HTTP errors that name the field:
 - There is still no screen to create conferences or rooms; see [database.md](database.md#adding-conferences).
 - The "Inscribirme" button was not migrated: it led to an "under construction" page.
 
-## 3. What happens to the legacy components
+## 3. What happened to the legacy components
 
-Little is copied directly, because the defects are in the control flow. The SQL and the rules are what carry over.
+Little was copied directly, because the defects were in the control flow. The SQL and the rules are what carried over.
 
 | Legacy component | Outcome |
 |---|---|
@@ -109,7 +109,7 @@ Little is copied directly, because the defects are in the control flow. The SQL 
 | JSPs, HTML forms, framesets | **Rewrite** as SPA views; keep fields, options and Spanish texts |
 | `Asistente`, `Ponente`, `Tipo_Asistente` | **Replace** with records per use case |
 | `DAGeneral`, `EventosFISIUtils`, log4j setup | **Discard**: covered by Spring Boot |
-| Ten unused entities, Flash files, `Eventos.jsp`, `FacebookCallbackServlet` | **Discard** in Phase 5, unless you decide otherwise |
+| Ten unused entities, Flash files, `Eventos.jsp`, `FacebookCallbackServlet` | **Discard**: unused or unfinished |
 
 ## 4. Plan
 
@@ -122,17 +122,15 @@ Each phase is a separate reviewable change and starts with failing tests. The or
 | 2. Files (done) | Authenticated upload | Existing files need moving to the new folder | S1, size limit and replacement covered |
 | 3. Attendees (done) | Register, log in | Code generation under concurrency | R1, R2 and every legacy result code covered |
 | 4. Conferences (done) | List for signed-in attendees | Dates and times are free text | Same rows as the legacy query |
-| 5. Clean-up | Remove `legacy/`, review names and docs | Losing the reference too early | All six capabilities checked end to end |
+| 5. Clean-up (done) | Original application removed, names and docs reviewed | Losing the reference too early | All six capabilities checked end to end |
 
 ## 5. Assumptions and open decisions
 
-The assumption is what will be built unless you say otherwise.
-
-| Topic | Assumption | Needed by |
+| Topic | Current state | Decide by |
 |---|---|---|
 | Real data to import from MySQL | None known; steps are in [database.md](database.md) | Before go-live |
-| Payment accounts: in the schema, never used | Table kept, no code | Phase 5 |
-| Facebook login | Not migrated; it never reached the server | Phase 5 |
+| Payment accounts: in the schema, never used | Table kept, no code | When payments are needed, or drop it in a new migration |
+| Facebook login | Not migrated; it never reached the server | If it is ever wanted |
 
 ## 6. Endpoints
 

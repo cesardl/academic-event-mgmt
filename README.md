@@ -1,8 +1,8 @@
 # Eventos FISI
 
-Academic event management. A 2006 university project that I found in my files and decided to bring back to life; it is now being modernized step by step.
+Academic event management. A 2006 university project that I found in my files and decided to bring back to life, now rebuilt with Spring Boot, PostgreSQL and plain JavaScript.
 
-**Status:** speakers can register, log in and upload their file, and attendees can register, log in and see the conference list (Phases 1 to 4). This covers everything that worked in the original application, which stays in `legacy/` until the final clean-up. See the [plan](docs/architecture.md#4-plan).
+**What it does:** speakers can register, log in and upload their file, and attendees can register, log in and see the conference list. This is everything that worked in the original application, whose source is in the Git history (commit `8361bb1` and earlier). Its database schema is in `db/`.
 
 ## Requirements
 
@@ -36,5 +36,5 @@ Back up the upload folder together with the database.
 
 ## Documentation
 
-- [Architecture, decisions, plan and endpoints](docs/architecture.md)
+- [Architecture, decisions and endpoints](docs/architecture.md)
 - [Database](docs/database.md)
