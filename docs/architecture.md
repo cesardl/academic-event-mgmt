@@ -46,7 +46,7 @@ Features do not call each other's repositories. The conference list reads speake
 ### Security model
 
 - Server-side session with roles `SPEAKER` and `ATTENDEE`. No JWT.
-- Speakers and attendees are separate accounts, so each has its own login address and filter chain. One browser session holds one of them at a time.
+- Speakers and attendees are separate accounts, so each has its own login address and filter chain. One browser session holds one of them at a time, and a login is refused until that session ends.
 - Spring Security handles login and logout, so there is no controller for them.
 - Sessions end after 30 minutes without activity.
 - CSRF: the token arrives in the `XSRF-TOKEN` cookie, and `js/api.js` returns it in the `X-XSRF-TOKEN` header. Logging out deletes the cookie, so `api.js` gets a new one when it is missing.
@@ -139,12 +139,12 @@ Each phase is a separate reviewable change and starts with failing tests. The or
 | `GET /actuator/health` | Public | `{"status":"UP"}`; status 503 when the database is unreachable |
 | `GET /`, `/css/**`, `/js/**`, `/webjars/**` | Public | The SPA |
 | `POST /api/speakers` | Public | Register. JSON body; 201 with `code` and `password`, 400 with `errors` per field, 409 if the DNI exists |
-| `POST /api/speakers/login` | Public | Form fields `username` (the code) and `password`; 204 or 401 |
+| `POST /api/speakers/login` | Public | Form fields `username` (the code) and `password`; 204, 401, or 409 if the browser already has a session of either kind |
 | `GET /api/speakers/me` | Speaker | `code`, `firstNames`, `paternalSurname`, `fileName` |
 | `PUT /api/speakers/me/file` | Speaker | Multipart part `file`; 204, 400 with the reason in `detail`, or 413 above 1 MB |
 | `GET /api/attendees/types` | Public | List of `id` and `description` |
 | `POST /api/attendees` | Public | Register. JSON body; 201 with `code`, errors as for speakers |
-| `POST /api/attendees/login` | Public | Form fields `username` (the code) and `password`; 204 or 401 |
+| `POST /api/attendees/login` | Public | As for speakers |
 | `GET /api/attendees/me` | Attendee | `code`, `firstNames`, `paternalSurname` |
 | `GET /api/conferences` | Attendee | List of `location`, `speaker`, `day`, `startTime`, `endTime` |
 | `POST /api/logout` | Public | 204, also without a session |

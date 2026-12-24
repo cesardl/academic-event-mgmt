@@ -5,6 +5,18 @@ export function needsLogin(error) {
     return error.status === 401 || error.status === 403;
 }
 
+export const SESSION = { NONE: 'none', OWN: 'own', OTHER: 'other' };
+
+/** Tells whether the browser has a session of the kind that "load" reads, of the other kind, or none. */
+export async function sessionFor(load) {
+    try {
+        await load();
+        return SESSION.OWN;
+    } catch (error) {
+        return error.status === 403 ? SESSION.OTHER : SESSION.NONE;
+    }
+}
+
 /** Replaces this entry in the history, so that "back" does not return here. */
 export function goToLogin(loginRoute) {
     location.replace(`#${loginRoute}`);
@@ -24,18 +36,19 @@ export async function loadUser(content, load, loginRoute) {
     }
 }
 
-/** Adds a button that ends the session. */
-export function addLogOut(content, loginRoute) {
+/** Adds a button that ends the session and then calls "onLoggedOut". */
+export function addLogOut(content, onLoggedOut) {
     content.insertAdjacentHTML('beforeend', `
         <button id="log-out" type="button" class="btn btn-outline-secondary">Cerrar sesión</button>
         <p id="log-out-error" role="alert" class="text-danger mt-2"></p>`);
     content.querySelector('#log-out').addEventListener('click', async () => {
         try {
             await logOut();
-            goToLogin(loginRoute);
         } catch {
             content.querySelector('#log-out-error').textContent =
                 'No se pudo cerrar la sesión. Inténtelo nuevamente.';
+            return;
         }
+        onLoggedOut();
     });
 }

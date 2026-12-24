@@ -1,8 +1,36 @@
 import { onSubmit } from '../form.js';
+import { SESSION, addLogOut, sessionFor } from '../session.js';
 
-/** Creates the login view for one kind of user. All texts are fixed, never user data. */
-export function loginView({ title, logIn, panelRoute, registerRoute }) {
-    return content => {
+/**
+ * Creates the login view for one kind of user. "currentUser" loads the signed-in user of that kind.
+ * All texts are fixed, never user data.
+ */
+export function loginView({ title, logIn, currentUser, panelRoute, registerRoute }) {
+    async function view(content) {
+        const session = await sessionFor(currentUser);
+        if (!content.isConnected) {
+            return; // The user went to another page in the meantime.
+        }
+        if (session === SESSION.OWN) {
+            location.replace(`#${panelRoute}`);
+        } else if (session === SESSION.OTHER) {
+            showActiveSession(content);
+        } else {
+            showForm(content);
+        }
+    }
+
+    function showActiveSession(content) {
+        content.innerHTML = `
+            <h1>${title}</h1>
+            <p class="alert alert-warning">Ya hay una sesión iniciada en este navegador. Ciérrela para ingresar aquí.</p>`;
+        addLogOut(content, async () => {
+            await view(content);
+            content.querySelector('#code')?.focus();
+        });
+    }
+
+    function showForm(content) {
         content.innerHTML = `
             <h1>${title}</h1>
             <form class="narrow">
@@ -23,8 +51,20 @@ export function loginView({ title, logIn, panelRoute, registerRoute }) {
 
         const messages = { 401: 'El código o la contraseña no son correctos.' };
         onSubmit(content.querySelector('form'), messages, async ({ code, password }) => {
-            await logIn(code, password);
+            try {
+                await logIn(code, password);
+            } catch (error) {
+                if (error.status === 409) {
+                    // Someone logged in from another tab after this form was shown.
+                    showActiveSession(content);
+                    content.querySelector('#log-out').focus();
+                    return;
+                }
+                throw error;
+            }
             location.hash = panelRoute;
         });
-    };
+    }
+
+    return view;
 }

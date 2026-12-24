@@ -17,6 +17,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 @IntegrationTest
 class AttendeeSessionTest {
@@ -86,6 +87,22 @@ class AttendeeSessionTest {
         mvc.perform(get("/api/attendees/me")).andExpect(status().isUnauthorized());
     }
 
+    /** The second account used to replace the first without a warning. */
+    @ParameterizedTest
+    @CsvSource({
+            "/api/speakers,  speakera, Secreto2, /api/attendees, 12,       Secreto1",
+            "/api/attendees, 12,       Secreto1, /api/speakers,  speakera, Secreto2",
+            "/api/speakers,  speakera, Secreto2, /api/speakers,  speakera, Secreto2",
+            "/api/attendees, 12,       Secreto1, /api/attendees, 12,       wrong"})
+    void loginIsRefusedUntilTheCurrentSessionEnds(String accounts, String code, String password,
+            String nextAccounts, String nextCode, String nextPassword) throws Exception {
+        var session = sessionOf(logIn(accounts, code, password));
+
+        mvc.perform(login(nextAccounts, nextCode, nextPassword).session(session)).andExpect(status().isConflict());
+
+        mvc.perform(get(accounts + "/me").session(session)).andExpect(status().isOk());
+    }
+
     @Test
     void logoutEndsTheSession() throws Exception {
         var session = sessionOf(logIn(ATTENDEES, "12", "Secreto1"));
@@ -96,8 +113,11 @@ class AttendeeSessionTest {
     }
 
     private ResultActions logIn(String accounts, String code, String password) throws Exception {
-        return mvc.perform(post(accounts + "/login").with(csrf())
-                .param("username", code).param("password", password));
+        return mvc.perform(login(accounts, code, password));
+    }
+
+    private static MockHttpServletRequestBuilder login(String accounts, String code, String password) {
+        return post(accounts + "/login").with(csrf()).param("username", code).param("password", password);
     }
 
     private static MockHttpSession sessionOf(ResultActions login) {

@@ -33,7 +33,7 @@ export async function speakerPanelView(content) {
         `${speaker.code}: ${speaker.firstNames} ${speaker.paternalSurname ?? ''}`;
 
     enableUpload(content, speaker.fileName);
-    addLogOut(content, LOGIN);
+    addLogOut(content, () => goToLogin(LOGIN));
 }
 
 function enableUpload(content, currentName) {
