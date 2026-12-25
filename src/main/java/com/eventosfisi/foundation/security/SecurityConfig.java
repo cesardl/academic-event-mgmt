@@ -32,7 +32,7 @@ class SecurityConfig {
     @Bean
     @Order(1)
     SecurityFilterChain attendeeFilterChain(HttpSecurity http,
-            @Qualifier("attendeeLoginService") UserDetailsService attendees) throws Exception {
+            @Qualifier("attendeeLoginService") UserDetailsService attendees) {
         http
                 .securityMatcher("/api/attendees/**")
                 .authorizeHttpRequests(requests -> requests
@@ -46,7 +46,7 @@ class SecurityConfig {
     @Bean
     @Order(2)
     SecurityFilterChain mainFilterChain(HttpSecurity http,
-            @Qualifier("speakerLoginService") UserDetailsService speakers) throws Exception {
+            @Qualifier("speakerLoginService") UserDetailsService speakers) {
         http
                 .authorizeHttpRequests(requests -> requests
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
@@ -63,8 +63,7 @@ class SecurityConfig {
         return withLogin(http, "/api/speakers/login", speakers);
     }
 
-    private static SecurityFilterChain withLogin(HttpSecurity http, String loginPath, UserDetailsService accounts)
-            throws Exception {
+    private static SecurityFilterChain withLogin(HttpSecurity http, String loginPath, UserDetailsService accounts) {
         var unauthorized = new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED);
         return http
                 .userDetailsService(accounts)

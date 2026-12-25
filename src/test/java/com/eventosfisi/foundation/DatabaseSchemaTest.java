@@ -82,10 +82,11 @@ class DatabaseSchemaTest {
         var roomId = jdbc.sql("INSERT INTO room (location) VALUES ('Auditorio') RETURNING id")
                 .query(Integer.class).single();
 
-        assertThatThrownBy(() -> jdbc.sql("""
+        var insert = jdbc.sql("""
                 INSERT INTO scheduled_conference (speaker_code, room_id) VALUES ('missing', ?)
-                """).param(roomId).update())
-                .isInstanceOf(DataIntegrityViolationException.class);
+                """).param(roomId);
+
+        assertThatThrownBy(insert::update).isInstanceOf(DataIntegrityViolationException.class);
     }
 
     private void insertAttendee(int code, String nationalId, int typeId) {

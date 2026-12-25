@@ -1,6 +1,6 @@
 # Eventos FISI
 
-[![Build](https://github.com/cesardl/academic-event-mgmt/actions/workflows/build.yml/badge.svg)](https://github.com/cesardl/academic-event-mgmt/actions/workflows/build.yml) [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=cesardl_academic-event-mgmt&metric=alert_status)](https://sonarcloud.io/dashboard?id=cesardl_academic-event-mgmt) [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=cesardl_academic-event-mgmt&metric=coverage)](https://sonarcloud.io/component_measures?id=cesardl_academic-event-mgmt&metric=coverage)
+[![Build](https://github.com/cesardl/academic-event-mgmt/actions/workflows/build.yml/badge.svg)](https://github.com/cesardl/academic-event-mgmt/actions/workflows/build.yml) [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=pe.edu.unmsm.fisi.eventos&metric=alert_status)](https://sonarcloud.io/dashboard?id=pe.edu.unmsm.fisi.eventos) [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=pe.edu.unmsm.fisi.eventos&metric=coverage)](https://sonarcloud.io/component_measures?id=pe.edu.unmsm.fisi.eventos&metric=coverage)
 
 Academic event management. A 2006 university project that I found in my files and decided to bring back to life, now rebuilt with Spring Boot, PostgreSQL and plain JavaScript.
 
@@ -85,7 +85,7 @@ docker compose --profile app down                # deletes the containers and ke
 
 ## Code analysis
 
-The Sonar settings are in `pom.xml` and point to [SonarQube Cloud](https://sonarcloud.io/project/overview?id=cesardl_academic-event-mgmt). Pass the token on the command line or in the `SONAR_TOKEN` variable; never write it to a file in the repository.
+The Sonar settings are in `pom.xml` and point to [SonarQube Cloud](https://sonarcloud.io/project/overview?id=pe.edu.unmsm.fisi.eventos). Pass the token on the command line or in the `SONAR_TOKEN` variable; never write it to a file in the repository.
 
 ```bash
 mvn clean verify sonar:sonar -Dsonar.token=<SonarQube Cloud token>
