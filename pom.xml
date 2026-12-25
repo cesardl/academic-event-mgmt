@@ -39,7 +39,7 @@
              -Dsonar.host.url=http://localhost:9000 -Dsonar.token=... -->
         <sonar.host.url>https://sonarcloud.io</sonar.host.url>
         <sonar.organization>cesardl-github</sonar.organization>
-        <sonar.projectKey>cesardl_academic-event-mgmt</sonar.projectKey>
+        <sonar.projectKey>pe.edu.unmsm.fisi.eventos</sonar.projectKey>
         <!-- The default is only pom.xml and src/main/java, which leaves out the front end. -->
         <sonar.sources>pom.xml,src/main/java,src/main/resources</sonar.sources>
         <!-- SonarQube reads .sql files as Oracle code, and its advice is wrong for PostgreSQL. -->
