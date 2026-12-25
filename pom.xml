@@ -18,6 +18,17 @@
     <description>Academic event management</description>
     <inceptionYear>2006</inceptionYear>
 
+    <scm>
+        <connection/>
+        <developerConnection/>
+        <tag/>
+        <url>https://github.com/cesardl/academic-event-mgmt</url>
+    </scm>
+    <issueManagement>
+        <system>Github</system>
+        <url>https://github.com/cesardl/academic-event-mgmt/issues</url>
+    </issueManagement>
+
     <properties>
         <java.version>21</java.version>
         <!-- Also part of the asset paths in static/index.html -->
