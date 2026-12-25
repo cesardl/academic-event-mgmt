@@ -29,8 +29,10 @@
         <sonar.host.url>https://sonarcloud.io</sonar.host.url>
         <sonar.organization>cesardl-github</sonar.organization>
         <sonar.projectKey>cesardl_academic-event-mgmt</sonar.projectKey>
-        <!-- The default is only pom.xml and src/main/java, which leaves out the front end and the SQL. -->
+        <!-- The default is only pom.xml and src/main/java, which leaves out the front end. -->
         <sonar.sources>pom.xml,src/main/java,src/main/resources</sonar.sources>
+        <!-- SonarQube reads .sql files as Oracle code, and its advice is wrong for PostgreSQL. -->
+        <sonar.exclusions>**/*.sql</sonar.exclusions>
         <!-- There is no JavaScript test tooling, so its coverage would always count as 0 %. -->
         <sonar.coverage.exclusions>src/main/resources/static/**</sonar.coverage.exclusions>
     </properties>
