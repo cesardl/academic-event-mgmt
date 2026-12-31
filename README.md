@@ -17,7 +17,7 @@ git clone https://github.com/cesardl/academic-event-mgmt.git
 cd academic-event-mgmt
 cp .env.example .env          # local settings
 docker compose up -d --wait   # PostgreSQL and the file server
-mvn spring-boot:run           # http://localhost:8080
+mvn spring-boot:run           # http://localhost:8288
 ```
 
 `compose.yaml` defines both containers. They are independent of the application: they keep running when it stops, and start again with Docker.
@@ -75,7 +75,7 @@ Speaker files go to the folder `files` of that SFTP server, never to the disk of
 
 ### Everything in Docker
 
-The profile `app` adds the application as a third container. It uses port 8080, so stop any other copy first.
+The profile `app` adds the application as a third container. It uses port 8288, so stop any other copy first.
 
 ```bash
 mvn package                                      # builds the JAR that goes into the image

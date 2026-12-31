@@ -14,7 +14,7 @@ Docker must be running for both `test` and `spring-boot:run`. Compose and the ap
 
 ```bash
 docker compose up -d --wait   # development database and SFTP server: eventos-fisi-postgres (5432), eventos-fisi-sftp (2222)
-mvn spring-boot:run       # http://localhost:8080, starts those containers if needed and never stops them
+mvn spring-boot:run       # http://localhost:8288, starts those containers if needed and never stops them
 mvn test                  # Testcontainers, independent of compose.yaml
 mvn test -Dtest=DatabaseSchemaTest#attendeeTypeMustExist
 mvn verify                # target/eventos-fisi.jar and coverage in target/site/jacoco

@@ -60,9 +60,9 @@ services:
       SFTP_USERNAME: ${SFTP_USERNAME}
       SFTP_PASSWORD: ${SFTP_PASSWORD}
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:8288:8288"
     healthcheck:
-      test: curl -fs http://127.0.0.1:8080/actuator/health
+      test: curl -fs http://127.0.0.1:8288/actuator/health
       start_period: 1m
       start_interval: 1s
     depends_on:

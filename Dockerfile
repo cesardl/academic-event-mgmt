@@ -2,5 +2,5 @@
 FROM eclipse-temurin:21-jre
 COPY target/eventos-fisi.jar /app/eventos-fisi.jar
 USER 1000
-EXPOSE 8080
+EXPOSE 8288
 ENTRYPOINT ["java", "-jar", "/app/eventos-fisi.jar"]
