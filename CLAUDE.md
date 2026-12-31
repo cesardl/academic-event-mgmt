@@ -23,6 +23,8 @@ mvn clean verify sonar:sonar -Dsonar.token=...   # SonarQube Cloud; add -Dsonar.
 
 There is no linter.
 
+Port 8288 is for `mvn spring-boot:run` or the container `eventos-fisi-app`, not both at once, and it only accepts this computer. An Nginx gateway, kept outside this repository, serves it to other devices as https://events.lab.cesardl.dev, so changing the port means changing the gateway too.
+
 ## CI/CD
 
 `.github/workflows/build.yml` runs `mvn clean verify` and the Sonar analysis on every pull request and push to `main`; pushing a `v*` tag publishes the JAR as a GitHub release. There is no deployment to a server. Actions are pinned by commit, with the version in a comment: change both together. The Sonar step is skipped when the `SONAR_TOKEN` secret is missing.

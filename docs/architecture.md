@@ -54,6 +54,7 @@ Features do not call each other's repositories. The conference list reads speake
 - Spring Security handles login and logout, so there is no controller for them.
 - Sessions end after 30 minutes without activity.
 - CSRF: the token arrives in the `XSRF-TOKEN` cookie, and `js/api.js` returns it in the `X-XSRF-TOKEN` header. Logging out deletes the cookie, so `api.js` gets a new one when it is missing.
+- The application listens on `127.0.0.1`, and a proxy on the same computer adds HTTPS for other devices. Tomcat believes that proxy's `X-Forwarded-Proto` header, so cookies are `Secure` over HTTPS and still work on `http://localhost`. It only accepts the header from private addresses.
 - Only wrong credentials answer 401. A database failure answers 500, so the two are no longer confused (R7).
 - Passwords use Spring's delegating encoder. Imported plain-text passwords are stored as `{noop}…` and re-hashed on the first successful login, so nobody loses an account.
 
