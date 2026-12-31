@@ -17,7 +17,7 @@ git clone https://github.com/cesardl/academic-event-mgmt.git
 cd academic-event-mgmt
 cp .env.example .env          # local settings
 docker compose up -d --wait   # PostgreSQL and the file server
-mvn spring-boot:run           # http://localhost:8080
+mvn spring-boot:run           # http://localhost:8288
 ```
 
 `compose.yaml` defines both containers. They are independent of the application: they keep running when it stops, and start again with Docker.
@@ -70,18 +70,23 @@ The packaged application (`java -jar target/eventos-fisi.jar`) does not read `co
 | `SPRING_DATASOURCE_PASSWORD` | |
 | `SFTP_HOST`, `SFTP_PORT` | `sftp`, `22` (default: `localhost`, `2222`) |
 | `SFTP_USERNAME`, `SFTP_PASSWORD` | |
+| `SERVER_ADDRESS` | `0.0.0.0` to accept other computers (default: `127.0.0.1`). Passwords travel with the requests, so put HTTPS in front |
 
 Speaker files go to the folder `files` of that SFTP server, never to the disk of the application. Back them up together with the database.
 
 ### Everything in Docker
 
-The profile `app` adds the application as a third container. It uses port 8080, so stop any other copy first.
+The profile `app` adds the application as a third container. It uses port 8288, so stop any other copy first.
 
 ```bash
 mvn package                                      # builds the JAR that goes into the image
 docker compose --profile app up -d --build --wait
 docker compose --profile app down                # deletes the containers and keeps the data
 ```
+
+### From other devices
+
+Port 8288 only accepts connections from this computer. Other devices in the Tailscale network open <https://events.lab.cesardl.dev>. HTTPS comes from an Nginx gateway, kept outside this repository, which expects the application on that port, whether it runs in Docker or not.
 
 ## Code analysis
 
